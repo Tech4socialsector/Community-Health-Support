@@ -494,7 +494,6 @@
    "fieldname": "oral_examination",
    "fieldtype": "Select",
    "label": "Oral Examination",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\"",
    "options": "\nYes\nNo\nNot now",
    "read_only_depends_on": "eval:doc.oral_finished"
   },
@@ -1022,7 +1021,6 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Symptoms",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.oral_finished || [\"No\",\"Not now\"].includes(doc.oral_examination) || doc.breast_finished)",
    "options": "\nYes\nNo\nNot now",
    "read_only_depends_on": "eval:doc.breast_finished"
   },
@@ -1105,7 +1103,6 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Cervical Screening",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished)",
    "options": "\nDone\nNot Done\nNot now",
    "read_only_depends_on": "eval:doc.cervical_finished"
   },
@@ -1501,5 +1498,7 @@
  "rows_threshold_for_grid_search": 20,
  "sort_field": "creation",
  "sort_order": "DESC",
- "states": []
+ "states": [],
+ "autoname": "format:PR-{#####}",
+ "naming_rule": "Expression"
 }

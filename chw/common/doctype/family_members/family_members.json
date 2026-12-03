@@ -22,13 +22,20 @@
   "date_of_birth",
   "age",
   "phone_number",
+  "religion",
   "marital_status",
   "occupation",
   "other_occupation",
+  "is_the_person_available_at_home",
+  "if_no",
   "education_status",
   "education",
   "health_worker_name",
   "status",
+  "id_proof_section",
+  "aadhar_card",
+  "voter_id",
+  "ration_card",
   "cancer_family_member_details_section",
   "outreach_clinic",
   "spouse_father_name",
@@ -244,7 +251,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Worked out automatically: women aged 30–65 and tobacco users of any age, unless a known cancer patient.",
+   "description": "Worked out automatically: women aged 30\u201365 and tobacco users of any age, unless a known cancer patient.",
    "fieldname": "cancer_screening_eligible",
    "fieldtype": "Select",
    "label": "Eligible for Cancer Screening",
@@ -270,6 +277,44 @@
    "fieldtype": "Data",
    "label": "Reason for setting it by hand",
    "mandatory_depends_on": "eval:doc.cancer_eligibility_manual"
+  },
+  {
+   "fieldname": "id_proof_section",
+   "fieldtype": "Section Break",
+   "label": "ID Proof"
+  },
+  {
+   "fieldname": "aadhar_card",
+   "fieldtype": "Data",
+   "label": "Aadhar Card"
+  },
+  {
+   "fieldname": "voter_id",
+   "fieldtype": "Data",
+   "label": "Voter ID"
+  },
+  {
+   "fieldname": "ration_card",
+   "fieldtype": "Data",
+   "label": "Ration Card"
+  },
+  {
+   "fetch_from": "hhid.religion",
+   "fieldname": "religion",
+   "fieldtype": "Data",
+   "label": "Religion"
+  },
+  {
+   "fieldname": "is_the_person_available_at_home",
+   "fieldtype": "Select",
+   "label": "Is the person available at home",
+   "options": "\nYes\nNo"
+  },
+  {
+   "depends_on": "eval:doc.is_the_person_available_at_home==\"No\"",
+   "fieldname": "if_no",
+   "fieldtype": "Select",
+   "label": "If No "
   }
  ],
  "grid_page_length": 50,
@@ -326,7 +371,7 @@
    "link_fieldname": "fmid"
   }
  ],
- "modified": "2026-11-26 11:00:00.000000",
+ "modified": "2026-12-03 15:06:35.029188",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Family members",

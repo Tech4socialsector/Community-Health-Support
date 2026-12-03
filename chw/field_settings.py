@@ -290,6 +290,9 @@ def get_setup():
     """Everything the Programme setup page shows: each programme with its
     switch, its forms with their App Setting tick boxes and how many of
     their questions are shown."""
+    from chw.programmes import my_work_field, my_work_programmes
+
+    my_work_on = set(my_work_programmes())
     _check_admin()
     from chw.programmes import PROGRAMMES, form_field, has_form_ticks
 
@@ -322,6 +325,8 @@ def get_setup():
             "field": p["field"],
             "icon": p.get("icon"),
             "on": bool(settings.get(p["field"])),
+            "my_work_field": my_work_field(key),
+            "my_work": key in my_work_on,
             "forms": forms,
         })
     return {"programmes": programmes, "hidden_form_fields": settings.hidden_form_fields or ""}
@@ -330,13 +335,13 @@ def get_setup():
 @frappe.whitelist()
 def save_setup(switches=None, hidden_form_fields=None):
     """Save the page: programme switches and form tick boxes (App Setting
-    enable_* / use_* fields only) and the hidden questions. App Setting's own
+    enable_* / use_* / my_work_* fields only) and the hidden questions. App Setting's own
     save does the rest - locked questions are dropped (clean), hidden ones
     applied (apply), modules and navigation rebuilt (chw.programmes)."""
     _check_admin()
     settings = frappe.get_single("App Setting")
     for fieldname, value in (_parse(switches) or {}).items():
-        if (fieldname.startswith("enable_") or fieldname.startswith("use_")) and settings.meta.has_field(fieldname):
+        if (fieldname.startswith(("enable_", "use_", "my_work_"))) and settings.meta.has_field(fieldname):
             settings.set(fieldname, 1 if value else 0)
     if hidden_form_fields is not None:
         settings.hidden_form_fields = hidden_form_fields or ""

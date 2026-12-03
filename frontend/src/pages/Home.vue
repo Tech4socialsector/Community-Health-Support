@@ -144,7 +144,7 @@ const countsResource = useCall({
 const countsLoading = computed(() => countsResource.loading && !countsResource.data)
 
 function countFor(item) {
-  const value = countsResource.data?.[item.doctype_name]
+  const value = countsResource.data?.[item.route] ?? countsResource.data?.[item.doctype_name]
   return typeof value === 'number' ? value : null
 }
 

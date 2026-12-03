@@ -11,7 +11,7 @@ from frappe.utils.file_manager import get_file_path
 from PIL import Image
 from frappe.utils import getdate, add_days, add_months, cint
 
-from chw.programmes import is_doctype_disabled
+from chw.programmes import MASTERS_MODULE, is_doctype_disabled, my_work_enabled, my_work_work_order_keys
 
 
 PRIVILEGED_ROLES = {'Administrator', 'System Manager', 'Program Coordinator'}
@@ -243,6 +243,9 @@ def get_current_user_context():
     return {
         'is_privileged': bool(PRIVILEGED_ROLES & user_roles),
         'is_system_admin': bool(SYSTEM_ADMIN_ROLES & user_roles),
+        # App Setting -> My Work (Programme setup): when off, the app hides
+        # My Work everywhere.
+        'my_work_enabled': my_work_enabled(),
         # The user's own roles, for form conditions like Desk's
         # frappe.user.has_role(...) (see frontend data/dependsOn.js).
         'roles': sorted(user_roles),
@@ -326,6 +329,7 @@ def get_app_modules():
         if not doctypes:
             continue
         modules.append({
+            'name': module_doc.name,
             'label': module_doc.label,
             'icon': module_doc.icon or 'file-text',
             'doctypes': doctypes,
@@ -367,12 +371,19 @@ def get_home_layout():
      other: [{title, items}]} - item: {doctype_name, label, route}."""
     from chw.programmes import CORE_FORMS, PROGRAMMES
 
-    items, other = {}, []
+    items, other, extras = {}, [], {}
     for module in get_app_modules():
+        # Masters have their own section in the sidebar, not Home cards.
+        if module['name'] == MASTERS_MODULE:
+            continue
         leftover = []
         for item in module['doctypes']:
             dt = item['doctype_name']
             if dt in items:
+                # The same form under another route and label (Main Screening
+                # Form -> Screening) is a card of its own, after the first.
+                if item['route'] != items[dt]['route'] and not any(e['route'] == item['route'] for e in extras.get(dt, [])):
+                    extras.setdefault(dt, []).append({'doctype_name': dt, 'label': item['label'], 'route': item['route']})
                 continue
             label = item['label']
             if label == dt:
@@ -383,6 +394,9 @@ def get_home_layout():
         if leftover:
             other.append({'title': module['label'], 'items': leftover})
 
+    def cards(dt):
+        return [items[dt], *extras.get(dt, [])]
+
     programmes = []
     for key, p in PROGRAMMES.items():
         mine = [dt for dt in p['doctypes'] if dt in items]
@@ -391,11 +405,11 @@ def get_home_layout():
         stages = []
         placed = set()
         for title, forms in p.get('home_stages') or []:
-            row = [items[dt] for dt in forms if dt in items]
+            row = [card for dt in forms if dt in items for card in cards(dt)]
             placed.update(forms)
             if row:
                 stages.append({'title': title, 'items': row})
-        rest = [items[dt] for dt in mine if dt not in placed]
+        rest = [card for dt in mine if dt not in placed for card in cards(dt)]
         if rest:
             stages.append({'title': '' if not stages else _('Other'), 'items': rest})
         # One stage left (e.g. only Pregnancy forms ticked) needs no heading.
@@ -428,9 +442,19 @@ def _permitted_count(doctype, filters=None):
 # A Home tile that shows another number than its record count: the
 # function returns it (or None to hide it), with the user's permissions.
 # Clinical Evaluation: everyone referred (the clinic worklist's Total), not
-# only the evaluations started so far.
+# only the evaluations started so far. Patient Registration likewise.
 HOME_COUNT_OVERRIDES = {
     'Clinical Evaluation': 'chw.cancer.worklist.referred_count',
+    # Patient Registration: the registration list's Total (people still to
+    # register + registrations).
+    'Main Screening Form': 'chw.cancer.worklist.registration_count',
+}
+
+
+# A Home tile that is a second view of a form (its own route) is counted by
+# route, not by DocType: route -> the function that returns its number.
+HOME_ROUTE_COUNTS = {
+    'screening': 'chw.cancer.worklist.screening_count',
 }
 
 
@@ -444,8 +468,18 @@ def get_module_record_counts():
     failing the whole Home page."""
     counts = {}
     for module in get_app_modules():
+        if module['name'] == MASTERS_MODULE:
+            continue
         for item in module['doctypes']:
             doctype = item['doctype_name']
+            route_count = HOME_ROUTE_COUNTS.get(item['route'])
+            if route_count:
+                try:
+                    counts[item['route']] = frappe.get_attr(route_count)() if frappe.has_permission(doctype, 'read') else None
+                except Exception:
+                    frappe.log_error(f"Error counting {item['route']} for the Home page")
+                    counts[item['route']] = None
+                continue
             if doctype in counts:
                 continue
             if not frappe.has_permission(doctype, 'read'):
@@ -3416,12 +3450,25 @@ def _work_order_completed_records(wtype, village, health_worker, from_date, to_d
     return records
 
 
+def _require_my_work():
+    """The My Work endpoints answer only to users whose programme has My Work on."""
+    if not my_work_enabled():
+        frappe.throw(_('My Work is switched off for your programme.'), frappe.PermissionError)
+
+
+def _work_order_types(visit_type=None):
+    """The visit lists the user may see: only those of programmes with My Work on."""
+    allowed = my_work_work_order_keys()
+    return [t for t in CHW_WORK_ORDER_TYPES if t['key'] in allowed and (not visit_type or visit_type == t['label'])]
+
+
 @frappe.whitelist()
 def get_chw_work_order_summary(village=None, health_worker=None, visit_type=None):
     """This Week / Today (subset of This Week) / Upcoming (this month) /
     Overdue / Completed (followups actually logged this week) counts, plus a
     per-type breakdown, across the 5 CHW_WORK_ORDER_TYPES - always relative
     to the real current date, not a navigable date range."""
+    _require_my_work()
     if frappe.session.user == 'Guest':
         frappe.throw(_('Not permitted'), frappe.PermissionError)
 
@@ -3437,7 +3484,7 @@ def get_chw_work_order_summary(village=None, health_worker=None, visit_type=None
     # couple of days away and belongs in Upcoming, not stuck in a gap between
     # this month's Upcoming and next week's This Week.
     month_start, month_end = today, add_days(today, 30)
-    types = [t for t in CHW_WORK_ORDER_TYPES if not visit_type or visit_type == t['label']]
+    types = _work_order_types(visit_type)
 
     by_type = []
     totals = {'this_week': 0, 'today': 0, 'upcoming': 0, 'overdue': 0, 'completed': 0, 'high_risk': 0}
@@ -3497,6 +3544,7 @@ def chw_work_order_drilldown(status='all', village=None, health_worker=None, vis
     the drilldown popup's own Next/Previous pagination - records (soonest-due
     first) are sliced to [start : start + page_length], left uncapped (every
     matching record) if page_length isn't passed."""
+    _require_my_work()
     if frappe.session.user == 'Guest':
         frappe.throw(_('Not permitted'), frappe.PermissionError)
 
@@ -3508,7 +3556,7 @@ def chw_work_order_drilldown(status='all', village=None, health_worker=None, vis
     week_start, week_end = get_week_bounds(today)
     # Rolling 30 days from today - see get_chw_work_order_summary for why.
     month_start, month_end = today, add_days(today, 30)
-    types = [t for t in CHW_WORK_ORDER_TYPES if not visit_type or visit_type == t['label']]
+    types = _work_order_types(visit_type)
 
     buckets = [
         ('this_week', [['between', [week_start, week_end]]], 'This Week'),
@@ -3617,6 +3665,7 @@ def chw_work_order_drilldown_excel(status='all', village=None, health_worker=Non
     Next/Previous pagination) and narrowed by the same Risk filter, so the
     export always matches exactly what's currently on screen - nothing more,
     nothing less - at the moment the user clicks Download."""
+    _require_my_work()
     from frappe.utils.xlsxutils import make_xlsx
 
     data = chw_work_order_drilldown(status, village, health_worker, visit_type, page_length, start)

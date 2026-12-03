@@ -31,7 +31,6 @@ class MainScreeningForm(Document):
 
 	def validate(self):
 		self.check_consent()
-		self.check_first_questions()
 		self.check_finish()
 		self.check_finished_after_referral()
 		self.set_oral_screening_status()
@@ -67,21 +66,6 @@ class MainScreeningForm(Document):
 		if self.consent_given == "No":
 			if any(self.get(f"{site}_finished") for site in SITE_TABS):
 				frappe.throw(_("Consent is No, so no screening can be finished."), title=_("No consent"))
-
-	def check_first_questions(self):
-		# The form's mandatory_depends_on, enforced here too (the server only
-		# checks plain "Mandatory" fields).
-		first = {"oral": "oral_examination", "breast": "breast_symptoms", "cervical": "cervical_screening"}
-		missing = [
-			self.meta.get_label(fieldname)
-			for site, fieldname in first.items()
-			if self.site_open(site) and not self.get(fieldname)
-		]
-		if missing:
-			frappe.throw(
-				_("Answer these first: {0}").format(", ".join(_(m) for m in missing)),
-				title=_("Missing answers"),
-			)
 
 	# ---- Finish ----------------------------------------------------------
 

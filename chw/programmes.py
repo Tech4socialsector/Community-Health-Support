@@ -113,7 +113,8 @@ PROGRAMMES = {
 		"home_title": "Cancer Screening",
 		"icon": "stethoscope",
 		"doctypes": ["Outreach Clinic", "Main Screening Form", "Clinical Evaluation"],
-		"sidebar": ["Outreach Clinic", "Main Screening Form", "Clinical Evaluation"],
+		# Outreach Clinic is a master: it lives under Masters (masters_sidebar), not as a Home card.
+		"sidebar": ["Main Screening Form", "Clinical Evaluation"],
 		"number_cards": ["Cancer Screenings", "Clinical Evaluations"],
 		"shortcuts": ["Main Screening Form", "Clinical Evaluation"],
 		"common_sections": [
@@ -164,8 +165,37 @@ PROGRAMMES = {
 			],
 		},
 		"masters": ["Medical History", "Breast Palpation Finding", "Breast Referral Type", "Cervix Visual Finding", "Cervical Referral Type", "HPV DNA Result Type", "Habit Master", "Occupation Master"],
+		# Everything a Cancer site is set up with, for the CHW app's Masters
+		# section (see sync_masters_module): the clinics and screening sites,
+		# the places they sit in, the people who do the work, then the
+		# screening lists.
+		"masters_sidebar": [
+			"Outreach Clinic",
+			"Site",
+			"State List",
+			"District",
+			"Taluk Block",
+			"Gram Panchayat",
+			"Village",
+			"Health Worker",
+			"Medical History",
+			"Habit Master",
+			"Type of Habit Master",
+			"Occupation Master",
+			"Breast Palpation Finding",
+			"Breast Referral Type",
+			"Cervix Visual Finding",
+			"Cervical Referral Type",
+			"HPV DNA Result Type",
+		],
 	},
 }
+
+# The one App Module Setting that holds every switched-on programme's
+# `masters_sidebar`, shown in the CHW app as a collapsible "Masters" section
+# under Home. Only the people who set a site up see it.
+MASTERS_MODULE = "Masters"
+MASTERS_ROLES = ["System Manager", "Program Coordinator", "Cancer Program Coordinator", "Cancer Outreach Clinic Coordinator"]
 
 # Forms that link to another form of the same programme and can't be used
 # without it (ANC Follow-up's pregnant_id -> Pregnancy Registration ...).
@@ -189,6 +219,56 @@ def enabled_programmes(settings=None):
 	if settings is None:
 		settings = frappe.db.get_singles_dict("App Setting", cast=True)
 	return [key for key, p in PROGRAMMES.items() if settings.get(p["field"])]
+
+
+# My Work is the list of due visits. Each programme decides whether its own
+# users get it (App Setting -> my_work_<programme>, on unless switched off),
+# so an organisation running MCH and Cancer can keep it for MCH only.
+# Visit lists belong to a programme; Cancer has none, so Cancer's switch only
+# decides whether Cancer users see the My Work page at all.
+WORK_ORDER_PROGRAMME = {
+	"anc": "mch",
+	"pnc": "mch",
+	"preconception": "mch",
+	"postpartum": "mch",
+	"child_6w_1y": "mch",
+	"palliative": "palliative",
+}
+
+
+def my_work_field(key):
+	return f"my_work_{key}"
+
+
+def my_work_programmes(settings=None):
+	"""Programmes whose users get My Work. A site that has never saved the
+	setting has no value yet and keeps My Work, as before."""
+	if settings is None:
+		settings = frappe.db.get_singles_dict("App Setting", cast=True)
+	return [
+		key for key, p in PROGRAMMES.items()
+		if cint(settings.get(p["field"]))
+		and (settings.get(my_work_field(key)) is None or cint(settings.get(my_work_field(key))))
+	]
+
+
+def my_work_enabled(user=None):
+	"""Does this user get My Work? Administrators and coordinators: while any
+	programme has it on. Everyone else: while a programme they work in has it
+	on (MCH Worker -> MCH, Cancer Worker -> Cancer, ...)."""
+	on = my_work_programmes()
+	if not on:
+		return False
+	roles = set(frappe.get_roles(user))
+	if roles & {"System Manager", "Program Coordinator", "Administrator"}:
+		return True
+	return any(PROGRAMMES[key]["role"] in roles for key in on)
+
+
+def my_work_work_order_keys():
+	"""Work-order types (api.CHW_WORK_ORDER_TYPES keys) the visit lists may use."""
+	on = set(my_work_programmes())
+	return {k for k, prog in WORK_ORDER_PROGRAMME.items() if prog in on}
 
 
 def form_field(doctype):
@@ -319,7 +399,7 @@ def sync_programme_modules(settings=None):
 		elsewhere = set(
 			frappe.get_all(
 				"App Module DocType Item",
-				filters={"parenttype": "App Module Setting", "parent": ["!=", own]},
+				filters={"parenttype": "App Module Setting", "parent": ["not in", [own, MASTERS_MODULE]]},
 				pluck="doctype_name",
 			)
 		)
@@ -346,6 +426,64 @@ def sync_programme_modules(settings=None):
 					"doctypes": [{"doctype_name": dt, "label": dt} for dt in wanted],
 				}
 			).insert(ignore_permissions=True)
+
+	sync_masters_module(on)
+
+
+def sync_masters_module(on):
+	"""Keep the Masters module in step with the programmes that are on: the
+	`masters_sidebar` of each, in programme order, with no repeats.
+
+	Masters of a programme that is switched off are taken out (they are not
+	hidden at read time like programme forms are); a master someone added by
+	hand, which no programme owns, is left where it is. The module's roles,
+	icon and any label set by hand are kept. With no programme on it is
+	disabled rather than deleted, as sync_programme_modules does."""
+	wanted = []
+	for key, p in PROGRAMMES.items():
+		if key in on:
+			for dt in p.get("masters_sidebar", []):
+				if dt not in wanted and frappe.db.exists("DocType", dt):
+					wanted.append(dt)
+
+	exists = frappe.db.exists("App Module Setting", MASTERS_MODULE)
+	if not wanted:
+		if exists:
+			frappe.db.set_value("App Module Setting", MASTERS_MODULE, "enabled", 0)
+		return
+
+	if not exists:
+		last = max([s or 0 for s in frappe.get_all("App Module Setting", pluck="sort_order")] or [0])
+		frappe.get_doc(
+			{
+				"doctype": "App Module Setting",
+				"module_name": MASTERS_MODULE,
+				"label": MASTERS_MODULE,
+				"icon": "database",
+				"enabled": 1,
+				"sort_order": last + 1,
+				"restrict_by_role": 1,
+				"roles": [{"role": r} for r in MASTERS_ROLES if frappe.db.exists("Role", r)],
+				"doctypes": [{"doctype_name": dt, "label": dt} for dt in wanted],
+			}
+		).insert(ignore_permissions=True)
+		return
+
+	module = frappe.get_doc("App Module Setting", MASTERS_MODULE)
+	owned = {dt for p in PROGRAMMES.values() for dt in p.get("masters_sidebar", [])}
+	rows = {row.doctype_name: row for row in module.doctypes}
+	keep = [
+		{"doctype_name": dt, "label": rows[dt].label if dt in rows else dt, "icon": rows[dt].icon if dt in rows else None, "route": rows[dt].route if dt in rows else None}
+		for dt in wanted
+	]
+	keep += [
+		{"doctype_name": r.doctype_name, "label": r.label, "icon": r.icon, "route": r.route}
+		for r in module.doctypes
+		if r.doctype_name not in owned
+	]
+	module.set("doctypes", keep)
+	module.enabled = 1
+	module.save(ignore_permissions=True)
 
 
 # Desk navigation: one workspace and one sidebar for the whole app, however

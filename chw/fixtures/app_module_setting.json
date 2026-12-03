@@ -85,16 +85,16 @@
   "doctype": "App Module Setting",
   "doctypes": [
    {
-    "doctype_name": "Outreach Clinic",
+    "doctype_name": "Main Screening Form",
     "icon": null,
-    "label": "Outreach Clinic",
+    "label": "Patient Registration",
     "route": null
    },
    {
     "doctype_name": "Main Screening Form",
-    "icon": null,
-    "label": "Main Screening Form",
-    "route": null
+    "icon": "clipboard-check",
+    "label": "Screening",
+    "route": "screening"
    },
    {
     "doctype_name": "Clinical Evaluation",

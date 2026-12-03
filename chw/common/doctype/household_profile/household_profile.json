@@ -26,6 +26,7 @@
   "total_family_members",
   "phone_no",
   "alternate_mobile_number",
+  "religion",
   "status",
   "caste",
   "others_caste",
@@ -42,13 +43,7 @@
   "not_eligible_reason",
   "mismatch_age_yrs",
   "not_eligible_other_reason",
-  "health_worker_name",
-  "id_details_section",
-  "aadhar_card",
-  "voter_id",
-  "id_details_column_break",
-  "ration_card",
-  "religion"
+  "health_worker_name"
  ],
  "fields": [
   {
@@ -100,7 +95,6 @@
    "options": "Gram Panchayat"
   },
   {
-   "description": "Optional. Shows only the villages of the chosen panchayat.",
    "fieldname": "village",
    "fieldtype": "Link",
    "in_list_view": 1,
@@ -279,34 +273,10 @@
    "label": "If Others"
   },
   {
-   "fieldname": "id_details_section",
-   "fieldtype": "Section Break",
-   "label": "ID Details"
-  },
-  {
-   "fieldname": "aadhar_card",
-   "fieldtype": "Data",
-   "label": "Aadhar Card"
-  },
-  {
-   "fieldname": "voter_id",
-   "fieldtype": "Data",
-   "label": "Voter ID"
-  },
-  {
-   "fieldname": "id_details_column_break",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "ration_card",
-   "fieldtype": "Data",
-   "label": "Ration Card"
-  },
-  {
    "fieldname": "religion",
-   "fieldtype": "Select",
+   "fieldtype": "Link",
    "label": "Religion",
-   "options": "\nHindu\nMuslim\nChristian\nOthers"
+   "options": "Religion"
   }
  ],
  "grid_page_length": 50,
@@ -317,7 +287,7 @@
    "link_fieldname": "hhid"
   }
  ],
- "modified": "2026-11-26 12:36:13.787389",
+ "modified": "2026-12-03 14:41:18.921346",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Household profile",

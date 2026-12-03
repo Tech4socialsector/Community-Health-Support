@@ -323,7 +323,16 @@ const values = reactive({})
 // depends_on holds for the current values (e.g. the high-risk factors only
 // once "identified as high risk?" is Yes), with mandatory_depends_on shown
 // as required. Hidden fields keep their values, as in Desk.
-const visibleNames = computed(() => visibleFieldnames(metaResource.data?.fields, values))
+// A hook can also leave fields out of a view of the form (Patient Registration
+// has no screening questionnaires): they are neither shown nor required.
+const viewHidden = computed(
+  () => hooks?.hiddenFieldnames?.({ routeSlug: route.params.doctypeRoute, fields: metaResource.data?.fields || [] }) || new Set(),
+)
+const visibleNames = computed(() => {
+  const names = visibleFieldnames(metaResource.data?.fields, values)
+  for (const hiddenName of viewHidden.value) names.delete(hiddenName)
+  return names
+})
 // A submitted record (docstatus 1, or 2 = cancelled) is locked, as in Desk:
 // every field read-only, nothing required.
 const docstatus = computed(() => Number(values.docstatus || 0))
@@ -997,7 +1006,7 @@ function childMeta(childDoctype) {
 async function missingMandatory() {
   const missing = []
   for (const f of metaResource.data?.fields || []) {
-    if (LAYOUT_TYPES.has(f.fieldtype) || serverFills(f)) continue
+    if (LAYOUT_TYPES.has(f.fieldtype) || serverFills(f) || viewHidden.value.has(f.fieldname)) continue
     if (!withLiveRequired(f, values).reqd) continue
     if (isBlank(values[f.fieldname])) missing.push({ fieldname: f.fieldname, label: t(f.label || f.fieldname) })
   }

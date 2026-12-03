@@ -207,6 +207,10 @@ after_migrate = [
 	# Programme sections on Household profile / Family members (e.g. Cancer
 	# Survey) shown only while their programme is on.
 	"chw.programmes.apply_common_sections",
+	# The sidebar's modules follow the programmes that are on - Masters (all
+	# the masters of the Cancer programme) in particular, which no fixture
+	# carries. Runs after the fixtures, which rewrite the other modules.
+	"chw.programmes.sync_programme_modules",
 ]
 
 # Uninstallation

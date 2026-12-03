@@ -38,6 +38,13 @@ const routes = [
     name: 'ProgrammeSetup',
     component: () => import('@/pages/ProgrammeSetup.vue'),
   },
+  // Every master of the programmes that are on, in one place (sidebar ->
+  // Masters). Opening one goes to its normal list page.
+  {
+    path: '/masters',
+    name: 'Masters',
+    component: () => import('@/pages/Masters.vue'),
+  },
   {
     path: '/overview',
     name: 'Overview',
@@ -89,7 +96,7 @@ const routes = [
   {
     path: '/:doctypeRoute/worklist',
     name: 'ClinicalWorklist',
-    component: () => import('@/pages/ClinicalWorklist.vue'),
+    component: () => import('@/pages/WorklistSwitch.vue'),
     // No remountOnParamChange: its filters live in the query, and a filter
     // click must not reload the page.
   },
@@ -110,6 +117,10 @@ const routes = [
 ]
 
 const WORKLIST_DOCTYPES = new Set(['Clinical Evaluation'])
+// Cards of the Main Screening Form open worklists by route: Patient
+// Registration (eligible people and who is registered) and Screening (the
+// consented patients).
+const WORKLIST_ROUTES = new Set(['screening', 'main-screening-form'])
 
 let router = createRouter({
   history: createWebHistory('/chw'),
@@ -202,7 +213,7 @@ router.beforeEach(async (to, from, next) => {
     // Clinical Evaluation's list opens as the clinic worklist. A list with
     // a query (?main_screening_form=… from Connections, ?view=all from the
     // worklist's "All records") stays the plain list.
-    const hasWorklist = WORKLIST_DOCTYPES.has(item.doctype_name)
+    const hasWorklist = WORKLIST_DOCTYPES.has(item.doctype_name) || WORKLIST_ROUTES.has(item.route)
     if (to.name === 'DoctypeList' && hasWorklist && !Object.keys(to.query).length) {
       next({ name: 'ClinicalWorklist', params: { doctypeRoute: to.params.doctypeRoute }, replace: true })
       return

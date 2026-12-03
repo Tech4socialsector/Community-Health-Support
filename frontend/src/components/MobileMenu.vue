@@ -62,7 +62,7 @@
                 <LucideIcon name="house" :class="ICON" />
                 <span class="flex-1">{{ t('Home') }}</span>
               </router-link>
-              <router-link :to="{ name: 'WorkOrders' }" :class="ROW" @click="close">
+              <router-link v-if="myWorkOn" :to="{ name: 'WorkOrders' }" :class="ROW" @click="close">
                 <LucideIcon name="clipboard-list" :class="ICON" />
                 <span class="flex-1">{{ t('My Work') }}</span>
               </router-link>
@@ -141,6 +141,7 @@ const ICON = 'h-5 w-5 flex-shrink-0 text-gray-500 dark:text-gray-400'
 
 const modules = computed(() => (modulesResource.data || []).filter((m) => m.doctypes?.length))
 const isPrivileged = computed(() => !!userContextResource.data?.is_privileged)
+const myWorkOn = computed(() => userContextResource.data?.my_work_enabled !== false)
 const toSync = computed(() => offlineState.pending + offlineState.errors + offlineState.conflicts)
 
 function close() {

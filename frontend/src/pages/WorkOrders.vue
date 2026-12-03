@@ -236,6 +236,14 @@ const router = useRouter()
 
 const isPrivileged = computed(() => !!userContextResource.data?.is_privileged)
 
+// Switched off in Programme setup: an old bookmark goes to Home, not to a
+// page whose server calls are refused.
+watch(
+  () => userContextResource.data?.my_work_enabled,
+  (on) => on === false && router.replace({ name: 'Home' }),
+  { immediate: true },
+)
+
 const filters = reactive({
   status: '',
   visit_type: '',

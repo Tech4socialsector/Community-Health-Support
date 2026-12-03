@@ -35,3 +35,8 @@ chw.patches.v1_0.seed_cancer_masters
 chw.patches.v1_0.tick_outreach_clinic_form
 chw.patches.v1_0.outreach_clinic_active_tick
 chw.patches.v1_0.household_cancer_fields_hidden_one_by_one
+chw.patches.v1_0.add_masters_sidebar_module
+chw.patches.v1_0.enable_my_work_setting
+chw.patches.v1_0.outreach_clinic_masters_only
+chw.patches.v1_0.add_screening_card
+chw.patches.v1_0.relax_first_screening_questions

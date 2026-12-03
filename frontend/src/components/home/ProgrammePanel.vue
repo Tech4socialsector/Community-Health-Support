@@ -94,7 +94,8 @@ const stageGrid = computed(() => {
 const rowGrid = computed(() => (!staged.value && props.span >= 12 ? 'sm:grid-cols-2' : ''))
 
 function countFor(item) {
-  const value = props.counts?.[item.doctype_name]
+  // A card with its own route (Screening) has its own number.
+  const value = props.counts?.[item.route] ?? props.counts?.[item.doctype_name]
   return typeof value === 'number' ? value : null
 }
 

@@ -54,7 +54,25 @@ function nowDatetime() {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`
 }
 
+// The same form is two desks: Patient Registration (the details and the
+// consent) and Screening (the Oral, Breast and Cervical questionnaires, opened
+// from the Screening card, route "screening"). Registration leaves the
+// questionnaires out - the page, and what it requires, stop at the consent.
+const SCREENING_ROUTE = 'screening'
+
 export default {
+  hiddenFieldnames({ routeSlug, fields }) {
+    const hidden = new Set()
+    if (routeSlug === SCREENING_ROUTE) return hidden
+    let inScreening = false
+    for (const f of fields || []) {
+      if (f.fieldname === 'tab_2_tab') inScreening = true
+      else if (f.fieldname === 'consent_section') inScreening = false
+      if (inScreening) hidden.add(f.fieldname)
+    }
+    return hidden
+  },
+
   fieldClass(fieldname) {
     return FINISH_FIELDS.has(fieldname) ? FINISH_BOX : ''
   },

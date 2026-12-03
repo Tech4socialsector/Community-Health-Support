@@ -64,7 +64,7 @@ import { accountActions } from '@/data/accountActions'
 import { brandingResource } from '@/data/branding'
 import AppMark from '@/components/AppMark.vue'
 import { activeModule, sidebarTrail } from '@/data/activeModule'
-import { childItemsOf } from '@/data/modules'
+import { childItemsOf, modulesResource } from '@/data/modules'
 import { notificationsResource, unreadCount, toggleNotifications } from '@/data/notifications'
 import { showSettingsDialog } from '@/data/settingsDialog'
 import { userContextResource } from '@/data/userContext'
@@ -83,6 +83,12 @@ const props = defineProps({
 })
 
 const route = useRoute()
+const MASTERS = 'Masters'
+// Off only when the server says so - while the user context loads, My Work stays.
+const myWorkOn = computed(() => userContextResource.data?.my_work_enabled !== false)
+const mastersModule = computed(() =>
+  (modulesResource.data || []).find((m) => m.name === MASTERS && m.doctypes?.length),
+)
 const appName = computed(() => brandingResource.data?.app_name || 'CHW')
 const collapsed = ref(false)
 const sidebarRef = ref(null)
@@ -122,19 +128,39 @@ const sections = computed(() => {
           dividerBefore: true,
           isActive: route.name === 'Home',
         },
+        // One entry for every master of the programmes that are on (its own
+        // list is the "Masters" App Module Setting). Shown only to the
+        // roles that module is open to, and only when it has masters.
+        ...(mastersModule.value
+          ? [
+              {
+                label: t('Masters'),
+                icon: moduleIcon(mastersModule.value.icon || 'database'),
+                to: { name: 'Masters' },
+                isActive:
+                  route.name === 'Masters' ||
+                  (!!route.params.doctypeRoute && activeModule.value?.name === MASTERS),
+              },
+            ]
+          : []),
       ],
     },
-    {
-      label: t('My work'),
-      items: [
-        {
-          label: t('My Work'),
-          icon: moduleIcon('clipboard-list'),
-          to: { name: 'WorkOrders' },
-          isActive: route.name === 'WorkOrders',
-        },
-      ],
-    },
+    // Switched off in Programme setup -> My Work: the whole section goes.
+    ...(myWorkOn.value
+      ? [
+          {
+            label: t('My work'),
+            items: [
+              {
+                label: t('My Work'),
+                icon: moduleIcon('clipboard-list'),
+                to: { name: 'WorkOrders' },
+                isActive: route.name === 'WorkOrders',
+              },
+            ],
+          },
+        ]
+      : []),
   ]
 
   // Overview mirrors the Desk chw-dashboard page, which is privileged-only
@@ -172,8 +198,12 @@ const sections = computed(() => {
     // (Household profile). Everything else nests under its parent and only
     // appears once that parent is on the open branch (sidebarTrail). A
     // module whose forms have no connections at all stays a flat list.
+    // Masters are one flat list: District, Taluk Block and Gram Panchayat
+    // are connected to each other, but nesting them would hide two of the
+    // three until the first is opened.
+    const flat = mod.name === MASTERS
     const childRoutes = new Set(doctypes.flatMap((d) => childItemsOf(d).map((c) => c.route)))
-    const roots = doctypes.filter((d) => !childRoutes.has(d.route))
+    const roots = flat ? doctypes : doctypes.filter((d) => !childRoutes.has(d.route))
     const trail = sidebarTrail.value
     const items = []
 
@@ -190,7 +220,7 @@ const sections = computed(() => {
           depth,
           isActive: onBranch && depth === trail.length - 1 && route.params.doctypeRoute === node.route,
         })
-        if (onBranch) addLevel(childItemsOf(node), depth + 1)
+        if (onBranch && !flat) addLevel(childItemsOf(node), depth + 1)
       }
     }
     addLevel(roots.length ? roots : doctypes, 0)

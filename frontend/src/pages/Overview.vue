@@ -6,7 +6,7 @@
           <h1 class="text-lg font-semibold text-navy-900 dark:text-gray-100">{{ t('Program Overview') }}</h1>
         </template>
         <template #actions>
-          <router-link :to="{ name: 'WorkOrders' }" :class="ui.BTN_SECONDARY">
+          <router-link v-if="userContextResource.data?.my_work_enabled !== false" :to="{ name: 'WorkOrders' }" :class="ui.BTN_SECONDARY">
             <LucideIcon name="clipboard-list" class="h-4 w-4 text-forest-700 dark:text-forest-300" />
             {{ t('My Work') }}
           </router-link>

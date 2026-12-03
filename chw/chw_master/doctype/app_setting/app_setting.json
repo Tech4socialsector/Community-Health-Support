@@ -13,6 +13,12 @@
   "column_break_programmes",
   "enable_ncd",
   "enable_cancer",
+  "section_break_features",
+  "my_work_mch",
+  "my_work_palliative",
+  "my_work_mental_health",
+  "my_work_ncd",
+  "my_work_cancer",
   "section_break_mch_forms",
   "use_preconception_reg_and_followup",
   "use_pregnancy_registration",
@@ -245,7 +251,7 @@
    "label": "Login Headline"
   },
   {
-   "default": "Track visits, follow-ups, and growth monitoring in one place — built for community health workers on the ground.",
+   "default": "Track visits, follow-ups, and growth monitoring in one place \u2014 built for community health workers on the ground.",
    "description": "Supporting text shown below the headline on the login page.",
    "fieldname": "login_description",
    "fieldtype": "Small Text",
@@ -324,6 +330,46 @@
    "fieldname": "ai_api_key",
    "fieldtype": "Password",
    "label": "API Key"
+  },
+  {
+   "fieldname": "section_break_features",
+   "fieldtype": "Section Break",
+   "label": "My Work"
+  },
+  {
+   "default": "1",
+   "description": "Show My Work (the list of due visits) to MCH users. Switch it off to hide it from them.",
+   "fieldname": "my_work_mch",
+   "fieldtype": "Check",
+   "label": "My Work: MCH"
+  },
+  {
+   "default": "1",
+   "description": "Show My Work (the list of due visits) to Palliative Care users. Switch it off to hide it from them.",
+   "fieldname": "my_work_palliative",
+   "fieldtype": "Check",
+   "label": "My Work: Palliative Care"
+  },
+  {
+   "default": "1",
+   "description": "Show My Work (the list of due visits) to Mental Health Care users. Switch it off to hide it from them.",
+   "fieldname": "my_work_mental_health",
+   "fieldtype": "Check",
+   "label": "My Work: Mental Health Care"
+  },
+  {
+   "default": "1",
+   "description": "Show My Work (the list of due visits) to NCD Care users. Switch it off to hide it from them.",
+   "fieldname": "my_work_ncd",
+   "fieldtype": "Check",
+   "label": "My Work: NCD Care"
+  },
+  {
+   "default": "1",
+   "description": "Show My Work (the list of due visits) to Cancer users. Switch it off to hide it from them.",
+   "fieldname": "my_work_cancer",
+   "fieldtype": "Check",
+   "label": "My Work: Cancer"
   }
  ],
  "grid_page_length": 50,

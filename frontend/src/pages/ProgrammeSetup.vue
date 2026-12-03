@@ -110,6 +110,21 @@
               </div>
             </section>
 
+            <section v-if="isOn(prog.field)" :class="[CARD, 'flex flex-wrap items-center justify-between gap-4 px-5 py-4']">
+              <div class="flex min-w-0 items-center gap-3">
+                <span class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-navy-700 text-white">
+                  <LucideIcon name="clipboard-list" class="h-[18px] w-[18px]" />
+                </span>
+                <div class="min-w-0">
+                  <p class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ t('My Work') }}</p>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">
+                    {{ isOn(prog.my_work_field) ? t('{0} users see their due visits in My Work', [prog.label]) : t('My Work is hidden from {0} users', [prog.label]) }}
+                  </p>
+                </div>
+              </div>
+              <OnOffSwitch :on="isOn(prog.my_work_field)" :label="t('My Work')" @toggle="flip(prog.my_work_field)" />
+            </section>
+
             <section :class="[CARD, 'overflow-hidden']">
               <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-gray-100 px-5 py-4 dark:border-gray-800">
                 <div>
@@ -385,6 +400,7 @@ function setFrom(data) {
   const switches = {}
   for (const p of programmes.value) {
     switches[p.field] = !!p.on
+    switches[p.my_work_field] = !!p.my_work
     for (const f of p.forms) if (f.field) switches[f.field] = !!f.on
   }
   const hidden = parseHidden(data.hidden_form_fields)
