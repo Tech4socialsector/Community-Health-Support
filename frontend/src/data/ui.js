@@ -10,7 +10,7 @@
 //            decoration. See TONE below.
 // Full class strings throughout, so Tailwind's content scan picks them up.
 
-export const PAGE = 'mx-auto w-full max-w-7xl space-y-5'
+export const PAGE = 'w-full space-y-5'
 // Data-heavy pages (the list view) use the whole width of the screen, so
 // wide tables show more columns instead of scrolling sideways.
 export const PAGE_FULL = 'w-full space-y-5'
@@ -105,6 +105,10 @@ export const ICON_TILE_BASE =
   'flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg ring-1 sm:h-10 sm:w-10'
 export const ICON_TILE = `${ICON_TILE_BASE} bg-forest-50 text-forest-700 ring-forest-100 dark:bg-forest-900/40 dark:text-forest-200 dark:ring-forest-800`
 
+// Home's own section headings: bigger and darker than the shared label, on a pill.
+export const HOME_SECTION_LABEL =
+  'inline-flex items-center whitespace-nowrap rounded-full bg-navy-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-navy-800 ring-1 ring-navy-100 dark:bg-navy-900/40 dark:text-navy-100 dark:ring-navy-800'
+
 export const SECTION_LABEL = 'text-[11px] font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400'
 
 export const FILTER_BAR = `${CARD} flex flex-wrap items-end gap-3 p-3 sm:p-4`
@@ -114,6 +118,9 @@ export const FILTER_LABEL = 'mb-1.5 block text-xs font-medium text-gray-600 dark
 const FOCUS = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900'
 
 export const BTN_PRIMARY = `inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-forest-700 px-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-forest-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-forest-600 dark:hover:bg-forest-500 ${FOCUS}`
+// The main action on the cancer worklists (Start registration / screening /
+// evaluation) in the cancer theme.
+export const BTN_CANCER = `inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-orchid-600 px-3.5 text-sm font-semibold text-white shadow-sm shadow-orchid-600/30 transition hover:bg-orchid-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-orchid-600 dark:hover:bg-orchid-500 ${FOCUS}`
 export const BTN_SECONDARY = `inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-white px-3.5 text-sm font-medium text-gray-700 shadow-sm ring-1 ring-gray-200 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-gray-900 dark:text-gray-200 dark:ring-gray-700 dark:hover:bg-gray-800 ${FOCUS}`
 // The square "+ New" on cards - above the card's stretched link (z-10).
 // Toolbar buttons (list Refresh / Export / Filter / Sort / Columns, form
@@ -163,7 +170,7 @@ export function formSectionChevronAt(index) {
   return `h-4 w-4 ${formSectionTone(index).chevron}`
 }
 
-export const BTN_ADD = `relative z-10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-forest-700 text-white shadow-sm transition hover:bg-forest-800 dark:bg-forest-600 dark:hover:bg-forest-500 ${FOCUS}`
+export const BTN_ADD = `relative z-10 flex h-8 w-8 [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11 flex-shrink-0 items-center justify-center rounded-lg bg-forest-700 text-white shadow-sm transition hover:bg-forest-800 dark:bg-forest-600 dark:hover:bg-forest-500 ${FOCUS}`
 
 export const TABLE_WRAP = 'overflow-auto rounded-xl ring-1 ring-gray-200 dark:ring-gray-800'
 export const TABLE = 'w-full text-left text-sm'
@@ -180,7 +187,7 @@ export const TD_STRONG = `${TD_BASE} font-semibold text-navy-900 dark:text-gray-
 // The full list view, Desk-style: flat (no card frame, just a line top and
 // bottom), stretched edge to edge, with tighter cells - more of the
 // record visible, none of the inset a framed card adds on both sides.
-export const LIST_TABLE_WRAP = 'overflow-auto rounded-xl bg-white shadow-sm ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-gray-800'
+export const LIST_TABLE_WRAP = 'overflow-auto rounded-none bg-white shadow-sm ring-1 ring-gray-200 dark:bg-gray-900 dark:ring-gray-800'
 export const LIST_TH = 'whitespace-nowrap px-3 py-2.5'
 export const LIST_TD = 'whitespace-nowrap px-3 py-2.5 text-gray-700 dark:text-gray-300'
 export const LIST_TD_STRONG = 'whitespace-nowrap px-3 py-2.5 font-semibold text-navy-900 dark:text-gray-100'
@@ -234,40 +241,48 @@ export const HOME_CARD =
 // A form row inside a programme panel: a light tile, no outline. On hover
 // it brightens to white with its programme's tint ring (tone.rowHover).
 export const HOME_ROW =
-  'relative flex min-h-[2.875rem] items-center gap-3 rounded-xl bg-gray-50 py-1.5 pl-2.5 pr-2 ring-1 ring-transparent transition duration-150 hover:bg-white hover:shadow-[0_4px_14px_-4px_rgba(16,24,40,0.18)] dark:bg-gray-800/60 dark:hover:bg-gray-800'
+  'relative flex min-h-[3.25rem] items-center gap-3 rounded-xl py-1.5 pl-2.5 pr-2 ring-1 transition duration-150 hover:bg-white hover:shadow-[0_4px_14px_-4px_rgba(16,24,40,0.18)] dark:hover:bg-gray-800'
 
 export const HOME_COUNT_PILL =
-  'inline-flex h-[1.375rem] min-w-[1.625rem] items-center justify-center rounded-full bg-white px-1.5 text-xs font-bold tabular-nums text-gray-900 shadow-[0_1px_2px_rgba(16,24,40,0.10)] dark:bg-gray-900 dark:text-gray-100'
+  'inline-flex h-7 min-w-[2rem] items-center justify-center rounded-full bg-white px-2 text-sm font-bold tabular-nums text-gray-900 shadow-[0_1px_2px_rgba(16,24,40,0.10)] dark:bg-gray-900 dark:text-gray-100'
 
 // One colour per programme, everywhere on its panel. Literal class strings
 // so Tailwind keeps them. `other` is for forms an App Module Setting adds
 // outside the five programmes.
 export const PROGRAMME_TONES = {
   mch: {
+    wash: 'bg-forest-50/60 dark:bg-transparent',
+    soft: 'bg-forest-50 ring-forest-100 dark:bg-forest-900/20 dark:ring-forest-900/40',
     rowHover: 'hover:ring-forest-300 dark:hover:ring-forest-700',
-    tile: 'bg-forest-700 shadow-lg shadow-forest-700/30',
+    tile: 'bg-gradient-to-br from-forest-700 to-forest-500 shadow-lg shadow-forest-700/30',
     text: 'text-forest-700 dark:text-forest-300',
     tint: 'bg-forest-50 text-forest-700 dark:bg-forest-900/40 dark:text-forest-300',
     button: 'bg-forest-700 hover:bg-forest-800 dark:bg-forest-600 dark:hover:bg-forest-500',
     dot: 'bg-forest-700 dark:bg-forest-300',
   },
   palliative: {
+    wash: 'bg-navy-50/60 dark:bg-transparent',
+    soft: 'bg-navy-50 ring-navy-100 dark:bg-navy-900/20 dark:ring-navy-900/40',
     rowHover: 'hover:ring-navy-300 dark:hover:ring-navy-700',
-    tile: 'bg-navy-600 shadow-lg shadow-navy-600/30',
+    tile: 'bg-gradient-to-br from-navy-700 to-navy-500 shadow-lg shadow-navy-600/30',
     text: 'text-navy-600 dark:text-navy-200',
     tint: 'bg-navy-50 text-navy-600 dark:bg-navy-900/40 dark:text-navy-200',
     button: 'bg-navy-600 hover:bg-navy-700 dark:bg-navy-500 dark:hover:bg-navy-400',
     dot: 'bg-navy-600 dark:bg-navy-200',
   },
   cancer: {
-    rowHover: 'hover:ring-rosewood-300 dark:hover:ring-rosewood-700',
-    tile: 'bg-rosewood-600 shadow-lg shadow-rosewood-600/30',
-    text: 'text-rosewood-600 dark:text-rosewood-200',
-    tint: 'bg-rosewood-50 text-rosewood-600 dark:bg-rosewood-900/40 dark:text-rosewood-200',
-    button: 'bg-rosewood-600 hover:bg-rosewood-700 dark:bg-rosewood-600 dark:hover:bg-rosewood-700',
-    dot: 'bg-rosewood-600 dark:bg-rosewood-200',
+    wash: 'bg-orchid-50/60 dark:bg-transparent',
+    soft: 'bg-orchid-50 ring-orchid-100 dark:bg-orchid-900/20 dark:ring-orchid-900/40',
+    rowHover: 'hover:ring-orchid-300 dark:hover:ring-orchid-700',
+    tile: 'bg-gradient-to-br from-orchid-700 to-orchid-500 shadow-lg shadow-orchid-600/30',
+    text: 'text-orchid-700 dark:text-orchid-200',
+    tint: 'bg-orchid-50 text-orchid-700 dark:bg-orchid-900/40 dark:text-orchid-200',
+    button: 'bg-orchid-600 hover:bg-orchid-700 dark:bg-orchid-600 dark:hover:bg-orchid-500',
+    dot: 'bg-orchid-600 dark:bg-orchid-200',
   },
   ncd: {
+    wash: 'bg-ochre-50/60 dark:bg-transparent',
+    soft: 'bg-ochre-50 ring-ochre-100 dark:bg-ochre-900/20 dark:ring-ochre-900/40',
     rowHover: 'hover:ring-ochre-300 dark:hover:ring-ochre-700',
     tile: 'bg-ochre-600 shadow-lg shadow-ochre-600/30',
     text: 'text-ochre-600 dark:text-ochre-200',
@@ -276,6 +291,8 @@ export const PROGRAMME_TONES = {
     dot: 'bg-ochre-600 dark:bg-ochre-200',
   },
   mental_health: {
+    wash: 'bg-iris-50/60 dark:bg-transparent',
+    soft: 'bg-iris-50 ring-iris-100 dark:bg-iris-900/20 dark:ring-iris-900/40',
     rowHover: 'hover:ring-iris-300 dark:hover:ring-iris-700',
     tile: 'bg-iris-600 shadow-lg shadow-iris-600/30',
     text: 'text-iris-600 dark:text-iris-200',
@@ -284,6 +301,8 @@ export const PROGRAMME_TONES = {
     dot: 'bg-iris-600 dark:bg-iris-200',
   },
   other: {
+    wash: 'bg-gray-50 dark:bg-transparent',
+    soft: 'bg-gray-100 ring-gray-200 dark:bg-gray-800 dark:ring-gray-700',
     rowHover: 'hover:ring-gray-300 dark:hover:ring-gray-700',
     tile: 'bg-gray-600 shadow-lg shadow-gray-600/30',
     text: 'text-gray-700 dark:text-gray-300',
@@ -293,3 +312,28 @@ export const PROGRAMME_TONES = {
   },
 }
 export const programmeTone = (key) => PROGRAMME_TONES[key] || PROGRAMME_TONES.other
+
+// ---- Cancer worklists (Registration / Screening / Clinical) ---------------
+
+// One colour per cancer site, on its chip and on the patient's avatar.
+const SITE_CHIPS = {
+  breast: 'bg-rosewood-50 text-rosewood-700 ring-rosewood-100 dark:bg-rosewood-900/40 dark:text-rosewood-200 dark:ring-rosewood-900',
+  cervical: 'bg-lagoon-50 text-lagoon-700 ring-lagoon-100 dark:bg-lagoon-900/40 dark:text-lagoon-100 dark:ring-lagoon-900',
+  oral: 'bg-blue-50 text-blue-700 ring-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:ring-blue-900',
+}
+const SITE_AVATARS = {
+  breast: 'bg-gradient-to-br from-rosewood-700 to-rosewood-300',
+  cervical: 'bg-gradient-to-br from-lagoon-700 to-lagoon-500',
+  oral: 'bg-gradient-to-br from-blue-700 to-blue-400',
+}
+export const siteChip = (site) => SITE_CHIPS[site] || TONE.gray
+export const siteAvatar = (site) => SITE_AVATARS[site] || 'bg-gradient-to-br from-orchid-700 to-orchid-400'
+
+// The status cards above a worklist; the selected one is filled and ringed.
+export function statusTile(selected) {
+  const base =
+    'flex min-w-0 flex-col gap-1 rounded-2xl px-3 py-3 text-left shadow-[0_1px_3px_rgba(16,24,40,0.06)] ring-1 transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-orchid-400 motion-safe:hover:-translate-y-0.5 sm:px-5 sm:py-4'
+  return selected
+    ? `${base} bg-orchid-50 ring-2 ring-orchid-600 dark:bg-orchid-900/30 dark:ring-orchid-300`
+    : `${base} bg-white ring-gray-200 hover:ring-orchid-300 dark:bg-gray-900 dark:ring-gray-800 dark:hover:ring-orchid-700`
+}

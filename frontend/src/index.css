@@ -115,3 +115,33 @@ body {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+/* Phone baseline: no grey tap flash, the page itself never rubber-bands or
+   pulls to refresh (inner scrollers keep their own), taps fire at once, and
+   controls are not text-selectable on long-press. Reduced motion keeps the
+   fades and drops the movement. */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+}
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+}
+button,
+[role='button'] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}

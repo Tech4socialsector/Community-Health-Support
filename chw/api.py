@@ -381,7 +381,8 @@ def get_home_layout():
             dt = item['doctype_name']
             if dt in items:
                 # The same form under another route and label (Main Screening
-                # Form -> Screening) is a card of its own, after the first.
+                # Form -> Screening) is a card of its own, after the first - with no
+                # "+": a new record is made from the first card (Registration).
                 if item['route'] != items[dt]['route'] and not any(e['route'] == item['route'] for e in extras.get(dt, [])):
                     extras.setdefault(dt, []).append({'doctype_name': dt, 'label': item['label'], 'route': item['route']})
                 continue

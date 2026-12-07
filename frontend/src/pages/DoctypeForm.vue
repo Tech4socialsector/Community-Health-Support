@@ -212,6 +212,12 @@
                       :link-query="item.field.fieldtype === 'Link' ? linkQueryFor(item.field.fieldname) : null"
                       v-model="values[item.field.fieldname]"
                     />
+                    <!-- Household profile: under "Eligible", the members and where each stands. -->
+                    <HouseholdEligibleMembers
+                      v-if="doctype === 'Household profile' && item.field.fieldname === 'cancer_screening_eligible' && !isNew && name && !isLocalName(name)"
+                      :hhid="name"
+                      :refresh-key="activityKey"
+                    />
                   </div>
                 </template>
               </div>
@@ -236,6 +242,7 @@ import Skeleton from '@/components/Skeleton.vue'
 import DynamicField from '@/components/DynamicField.vue'
 import ChildTable from '@/components/ChildTable.vue'
 import DocConnections from '@/components/DocConnections.vue'
+import HouseholdEligibleMembers from '@/components/HouseholdEligibleMembers.vue'
 import DocActivity from '@/components/DocActivity.vue'
 import { formCrumbs, findParentRecord } from '@/data/breadcrumbs'
 import LucideIcon from '@/components/LucideIcon.vue'

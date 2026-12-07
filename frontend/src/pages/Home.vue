@@ -1,37 +1,37 @@
 <template>
   <AppLayout>
     <div :class="ui.PAGE" class="!space-y-7">
-      <!-- Hero: greeting + date on the logo's own hill green (#245535 =
-      forest-700, also the New / Save buttons), with the logo's two hill
-      outlines drawn faintly along the bottom, and the Language menu. -->
-      <!-- No overflow-hidden on the banner itself: the Language menu's list
-      opens below it and was being cut off. Only the hills are clipped, by
-      their own rounded wrapper. -->
-      <section class="relative z-10 rounded-2xl bg-forest-800 px-5 py-6 text-white shadow-lg shadow-forest-900/25 sm:px-8 sm:py-7">
+      <!-- Welcome bar: a softly tinted card with no border - the signed-in
+      person's picture (their initial when they have none) at the left, today's
+      date and the greeting centred, and the Language menu at the right. The
+      tint takes the colour of the programme when only one is on (Cancer:
+      plum), the brand green otherwise. The soft circles are clipped by their
+      own rounded wrapper, so the Language menu's list can open below. -->
+      <section
+        class="relative z-10 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl p-4 shadow-[0_1px_3px_rgba(16,24,40,0.05),0_10px_28px_-12px_rgba(16,24,40,0.16)] dark:shadow-none dark:ring-1 dark:ring-gray-800 sm:gap-5 sm:p-5"
+        :class="hero.bg"
+      >
         <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl" aria-hidden="true">
-          <svg
-            class="pointer-events-none absolute inset-x-0 bottom-0 h-10 w-full sm:h-12"
-            viewBox="0 0 640 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <path d="M0 98 C60 92 110 80 150 52 C175 34 200 22 215 24 C240 28 270 60 300 78 C330 92 380 98 420 99" fill="none" stroke="white" stroke-opacity="0.16" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linecap="round" />
-            <path d="M170 99 C220 70 250 52 280 56 C300 58 312 40 330 34 C350 28 370 10 400 6 C420 4 430 30 445 42 C460 54 470 46 490 52 C530 64 580 86 640 98" fill="none" stroke="white" stroke-opacity="0.16" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linecap="round" />
-          </svg>
+          <span class="absolute -left-10 -top-14 h-40 w-40 rounded-full opacity-60" :class="hero.blob" />
+          <span class="absolute -bottom-16 -right-8 h-44 w-44 rounded-full opacity-60" :class="hero.blob" />
         </div>
-        <div class="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div class="min-w-0">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.1em] text-forest-200">{{ todayLabel }}</p>
-            <h1 class="mt-1.5 text-xl font-semibold tracking-tight sm:text-2xl">{{ greeting }}</h1>
-          </div>
-          <!-- Language menu right where the app opens, one tap away. -->
-          <div class="flex">
-            <LanguageMenu
-              align="right"
-              class="flex-shrink-0"
-              menu-class="[&>button]:!h-10 [&>button]:!bg-white/10 [&>button]:!text-white [&>button]:!ring-1 [&>button]:!ring-white/25 [&>button:hover]:!bg-white/15"
-            />
-          </div>
+        <img
+          v-if="session.user_image"
+          :src="session.user_image"
+          :alt="session.full_name || session.user"
+          class="relative h-12 w-12 rounded-full object-cover ring-2 ring-white shadow-md sm:h-14 sm:w-14"
+        />
+        <span v-else class="relative flex h-12 w-12 items-center justify-center rounded-full text-lg font-bold text-white shadow-md ring-2 ring-white sm:h-14 sm:w-14 sm:text-xl" :class="hero.tile" aria-hidden="true">{{ initial }}</span>
+        <div class="relative min-w-0 text-center">
+          <span class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold uppercase tracking-normal sm:px-2.5 sm:text-[11px] sm:tracking-wide dark:bg-gray-800/80" :class="hero.pill">
+            <LucideIcon name="calendar" class="hidden h-3 w-3 sm:block" />
+            {{ todayLabel }}
+          </span>
+          <h1 class="mt-1 text-lg font-bold tracking-tight text-gray-900 dark:text-gray-50 sm:text-2xl">{{ greeting }}</h1>
+        </div>
+        <!-- Language menu right where the app opens, one tap away. -->
+        <div class="relative flex">
+          <LanguageMenu align="right" class="flex-shrink-0" />
         </div>
       </section>
 
@@ -51,8 +51,8 @@
       <template v-else>
         <!-- Household & Family: always on, the same for every programme mix -->
         <section v-if="core.length" class="space-y-3.5">
-          <div class="flex items-center gap-3">
-            <h2 :class="ui.SECTION_LABEL">{{ t('Household & Family') }}</h2>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <h2 :class="ui.HOME_SECTION_LABEL">{{ t('Household & Family') }}</h2>
             <span class="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
           </div>
           <div class="grid gap-4 sm:grid-cols-2 sm:gap-5">
@@ -61,6 +61,7 @@
               :key="item.route"
               :item="item"
               :icon="CORE_ICONS[item.doctype_name] || 'file-text'"
+              :description="t(CORE_HINTS[item.doctype_name] || '')"
               :tone-key="index === 0 ? 'palliative' : 'mch'"
               :count="countFor(item)"
               :loading="countsLoading"
@@ -71,7 +72,7 @@
         <!-- Programmes: one panel per programme that is on (App Setting) -->
         <section class="space-y-3.5">
           <div class="flex items-center gap-3">
-            <h2 :class="ui.SECTION_LABEL">{{ t('Programmes') }}</h2>
+            <h2 :class="ui.HOME_SECTION_LABEL">{{ t('Programmes') }}</h2>
             <span class="h-px flex-1 bg-gray-200 dark:bg-gray-800" />
           </div>
 
@@ -149,6 +150,7 @@ function countFor(item) {
 }
 
 const CORE_ICONS = { 'Household profile': 'house', 'Family members': 'users' }
+const CORE_HINTS = { 'Household profile': 'Homes and how they live', 'Family members': 'Everyone in each household' }
 
 const core = computed(() => layoutResource.data?.core || [])
 
@@ -183,6 +185,25 @@ const panels = computed(() => {
     return { ...p, span }
   })
 })
+
+// One programme alone: the banner takes its colours (Cancer: awareness
+// violet into rose). Several programmes: the brand forest green.
+const hero = computed(() =>
+  panels.value.length === 1 && panels.value[0].key === 'cancer'
+    ? {
+        bg: 'bg-gradient-to-r from-orchid-100 via-orchid-50 to-orchid-100 dark:bg-gray-900',
+        tile: 'bg-gradient-to-br from-orchid-700 to-orchid-400 shadow-orchid-600/30',
+        pill: 'text-orchid-800 dark:text-orchid-200',
+        blob: 'bg-orchid-100 dark:bg-orchid-900/30',
+      }
+    : {
+        bg: 'bg-gradient-to-r from-forest-100 via-forest-50 to-forest-100 dark:bg-gray-900',
+        tile: 'bg-gradient-to-br from-forest-800 to-forest-600 shadow-forest-700/30',
+        pill: 'text-forest-800 dark:text-forest-200',
+        blob: 'bg-forest-100 dark:bg-forest-900/30',
+      },
+)
+const initial = computed(() => ((session.full_name || session.user || '?').trim()[0] || '?').toUpperCase())
 
 // App Settings is for privileged roles only (as in the Settings dialog).
 const isAdmin = computed(() => !!userContextResource.data?.is_privileged)

@@ -11,7 +11,7 @@ export default {
   theme: {
     extend: {
       // Brand colours, sampled from the app logo (public/logo-full.png):
-      // navy-900 is the cross outline, forest-700 the green hills. The
+      // navy-900 is the cross outline, forest-700 the green hills (the forest scale is now teal in the UI). The
       // other steps are lighter/darker shades of those two for tints,
       // hovers and dark mode. Named separately from frappe-ui's own
       // blue/green so the brand never shifts if that palette changes.
@@ -29,20 +29,44 @@ export default {
           900: '#031530',
         },
         forest: {
-          50: '#eef6f0',
-          100: '#d6eadb',
-          200: '#aed4b8',
-          300: '#7fb990',
-          400: '#529a68',
-          500: '#367d4d',
-          600: '#2b6a3f',
-          700: '#245535',
-          800: '#1d4429',
-          900: '#15321f',
+          50: '#f4f9f9',
+          100: '#e3f0f0',
+          200: '#c6e0e0',
+          300: '#9bc8c9',
+          400: '#63a5a8',
+          500: '#3d878b',
+          600: '#2f6f74',
+          700: '#265c61',
+          800: '#1f4a4f',
+          900: '#183a3e',
         },
         // Programme accents for the Home page panels (Cancer, NCD, Mental
         // Health), muted to sit beside forest (MCH) and navy (Palliative).
         // White text passes 4.5:1 on 600 and up.
+        // Cancer programme theme (awareness violet) and the cervical accent.
+        // White text passes 4.5:1 on 600 and up.
+        orchid: {
+          50: '#f8f4fc',
+          100: '#efe6f8',
+          200: '#e0cdf0',
+          300: '#c6a6e0',
+          400: '#aa80cc',
+          500: '#9262b8',
+          600: '#7b4aa3',
+          700: '#633a87',
+          800: '#4c2c69',
+          900: '#35204a',
+        },
+        lagoon: {
+          50: '#effdfa',
+          100: '#cdf9ef',
+          200: '#9bf0df',
+          300: '#5fdfca',
+          500: '#14b8a6',
+          600: '#0f766e',
+          700: '#115e59',
+          900: '#134e4a',
+        },
         rosewood: {
           50: '#fbf0f4',
           100: '#f6dbe5',

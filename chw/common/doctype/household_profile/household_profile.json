@@ -11,39 +11,46 @@
   "outreach_clinic",
   "section_break_rmhx",
   "survay_date",
+  "household_head_name",
+  "total_family_members",
+  "column_break_kkvt",
+  "phone_no",
+  "alternate_mobile_number",
+  "health_worker_name",
+  "section_break_location",
   "state",
   "district",
   "taluk_block",
+  "column_break_location",
   "gram_panchayat",
-  "pin_code",
   "village",
+  "pin_code",
+  "subcenter",
+  "section_break_address",
   "door_no",
   "street_name",
   "town_area",
+  "column_break_address",
   "landmark_if_any",
-  "subcenter",
-  "household_head_name",
-  "total_family_members",
-  "phone_no",
-  "alternate_mobile_number",
+  "address",
+  "section_break_living",
   "religion",
-  "status",
   "caste",
   "others_caste",
+  "status",
+  "column_break_living",
   "house",
-  "column_break_kkvt",
   "type_of_housing",
-  "familys_total_income",
   "drinkingwater",
   "toilet",
-  "address",
+  "familys_total_income",
+  "section_break_cancer",
   "cancer_survey_done",
   "survey_not_done_reason",
   "cancer_screening_eligible",
   "not_eligible_reason",
   "mismatch_age_yrs",
-  "not_eligible_other_reason",
-  "health_worker_name"
+  "not_eligible_other_reason"
  ],
  "fields": [
   {
@@ -63,7 +70,7 @@
   {
    "fieldname": "section_break_rmhx",
    "fieldtype": "Section Break",
-   "label": "Repondent Details "
+   "label": "Respondent Details"
   },
   {
    "default": "Today",
@@ -72,6 +79,54 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Survey Date"
+  },
+  {
+   "fieldname": "household_head_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Head of the Family "
+  },
+  {
+   "fieldname": "total_family_members",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Total Family Members in the Family",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_kkvt",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "phone_no",
+   "fieldtype": "Data",
+   "label": "Phone Number",
+   "length": 10
+  },
+  {
+   "fieldname": "alternate_mobile_number",
+   "fieldtype": "Data",
+   "label": "Alternate Mobile Number"
+  },
+  {
+   "fieldname": "health_worker_name",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Data Collector",
+   "options": "Health Worker",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_location",
+   "fieldtype": "Section Break",
+   "label": "Location"
+  },
+  {
+   "fieldname": "state",
+   "fieldtype": "Data",
+   "label": "State"
   },
   {
    "fieldname": "district",
@@ -86,6 +141,10 @@
    "in_standard_filter": 1,
    "label": "Taluk / Block",
    "options": "Taluk Block"
+  },
+  {
+   "fieldname": "column_break_location",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "gram_panchayat",
@@ -103,6 +162,11 @@
    "options": "Village"
   },
   {
+   "fieldname": "pin_code",
+   "fieldtype": "Int",
+   "label": "Pin Code"
+  },
+  {
    "fetch_from": "village.sub_center",
    "fieldname": "subcenter",
    "fieldtype": "Link",
@@ -112,30 +176,49 @@
    "options": "Sub Centre"
   },
   {
-   "fieldname": "household_head_name",
+   "fieldname": "section_break_address",
+   "fieldtype": "Section Break",
+   "label": "Address"
+  },
+  {
+   "fieldname": "door_no",
    "fieldtype": "Data",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Head of the Family "
+   "label": "Door No"
   },
   {
-   "fieldname": "total_family_members",
-   "fieldtype": "Int",
-   "in_list_view": 1,
-   "label": "Total Family Members in the Family",
-   "non_negative": 1
-  },
-  {
-   "fieldname": "phone_no",
+   "fieldname": "street_name",
    "fieldtype": "Data",
-   "label": "Phone Number",
-   "length": 10
+   "label": "Street Name"
   },
   {
-   "fieldname": "status",
-   "fieldtype": "Select",
-   "label": "Status",
-   "options": "\nI live here\nI work outside\nout of town"
+   "fieldname": "town_area",
+   "fieldtype": "Data",
+   "label": "Town / Area"
+  },
+  {
+   "fieldname": "column_break_address",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "landmark_if_any",
+   "fieldtype": "Data",
+   "label": "Landmark if Any"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "section_break_living",
+   "fieldtype": "Section Break",
+   "label": "Family & Living Conditions"
+  },
+  {
+   "fieldname": "religion",
+   "fieldtype": "Link",
+   "label": "Religion",
+   "options": "Religion"
   },
   {
    "fieldname": "caste",
@@ -150,14 +233,20 @@
    "label": "Others, Please Specify"
   },
   {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "\nI live here\nI work outside\nout of town"
+  },
+  {
+   "fieldname": "column_break_living",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "house",
    "fieldtype": "Select",
    "label": "House",
    "options": "\nHut\nTiled house\nTerraced house"
-  },
-  {
-   "fieldname": "column_break_kkvt",
-   "fieldtype": "Column Break"
   },
   {
    "fieldname": "type_of_housing",
@@ -178,58 +267,14 @@
    "options": "\nYes\nNo"
   },
   {
-   "fieldname": "address",
-   "fieldtype": "Small Text",
-   "label": "Address"
-  },
-  {
-   "fieldname": "health_worker_name",
-   "fieldtype": "Link",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Data Collector",
-   "options": "Health Worker",
-   "read_only": 1
-  },
-  {
-   "fieldname": "door_no",
-   "fieldtype": "Data",
-   "label": "Door No"
-  },
-  {
-   "fieldname": "street_name",
-   "fieldtype": "Data",
-   "label": "Street Name"
-  },
-  {
-   "fieldname": "town_area",
-   "fieldtype": "Data",
-   "label": "Town / Area"
-  },
-  {
-   "fieldname": "state",
-   "fieldtype": "Data",
-   "label": "State"
-  },
-  {
-   "fieldname": "pin_code",
-   "fieldtype": "Int",
-   "label": "Pin Code"
-  },
-  {
-   "fieldname": "landmark_if_any",
-   "fieldtype": "Data",
-   "label": "Landmark if Any"
-  },
-  {
-   "fieldname": "alternate_mobile_number",
-   "fieldtype": "Data",
-   "label": "Alternate Mobile Number"
-  },
-  {
    "fieldname": "familys_total_income",
    "fieldtype": "Int",
    "label": "Family's Total Income"
+  },
+  {
+   "fieldname": "section_break_cancer",
+   "fieldtype": "Section Break",
+   "label": "Cancer Screening Survey"
   },
   {
    "fieldname": "cancer_survey_done",
@@ -271,12 +316,6 @@
    "fieldname": "not_eligible_other_reason",
    "fieldtype": "Data",
    "label": "If Others"
-  },
-  {
-   "fieldname": "religion",
-   "fieldtype": "Link",
-   "label": "Religion",
-   "options": "Religion"
   }
  ],
  "grid_page_length": 50,
@@ -287,7 +326,7 @@
    "link_fieldname": "hhid"
   }
  ],
- "modified": "2026-12-03 14:41:18.921346",
+ "modified": "2026-12-07 15:15:57.560803",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Household profile",

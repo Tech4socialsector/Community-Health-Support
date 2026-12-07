@@ -1,6 +1,6 @@
 <template>
   <AppLayout>
-    <div :class="[ui.PAGE_FULL, '!space-y-4 sm:-mx-3']">
+    <div :class="[ui.PAGE_FULL, '!space-y-4 sm:-mx-3 sm:flex sm:h-full sm:flex-col']">
       <!-- Desktop shows this trail in the top navbar; phones (no navbar) here. -->
       <Breadcrumbs v-if="isGenericRoute" :crumbs="crumbs" class="sm:hidden" />
 
@@ -212,9 +212,9 @@
           Desk's: it scrolls inside its own box - down through every loaded
           row and sideways when the columns are wider than the screen - with
           the header row kept in view. -->
-          <div :class="[ui.LIST_TABLE_WRAP, 'hidden max-h-[calc(100vh-16rem)] min-h-[12rem] sm:block', { 'opacity-60': loading }]">
+          <div :class="[ui.LIST_TABLE_WRAP, 'hidden min-h-[12rem] sm:block sm:min-h-0 sm:flex-1', { 'opacity-60': loading }]">
             <table :class="ui.TABLE">
-              <thead :class="[ui.THEAD, 'sticky top-0 z-10 [&_th]:border-b [&_th]:border-forest-100 [&_th]:bg-forest-50 [&_th]:text-forest-800 dark:[&_th]:border-forest-900 dark:[&_th]:bg-gray-800 dark:[&_th]:text-forest-200']">
+              <thead :class="[ui.THEAD, 'sticky top-0 z-10 [&_th]:border-b [&_th]:border-forest-600 [&_th]:bg-forest-500 [&_th]:text-white dark:[&_th]:border-forest-900 dark:[&_th]:bg-forest-600 dark:[&_th]:text-white']">
                 <tr>
                   <th class="w-10 py-2.5 pl-3 pr-1">
                     <input
@@ -401,7 +401,7 @@ import ListFilterControl from '@/components/ListFilterControl.vue'
 import FilterBuilder from '@/components/FilterBuilder.vue'
 import ColumnManager from '@/components/ColumnManager.vue'
 import ToolbarMenu from '@/components/ToolbarMenu.vue'
-import { isEmptyValue, formatFieldValue, isLayoutField, toneFor } from '@/data/recordFormat'
+import { isEmptyValue, formatFieldValue, isLayoutField, toneFor, shortAgo } from '@/data/recordFormat'
 import { useMeta, useListFields, useFilterFields } from '@/data/useMeta'
 import { findModuleByRoute } from '@/data/modules'
 import { listCrumbs } from '@/data/breadcrumbs'
@@ -747,20 +747,6 @@ watch(() => metaResource.data, () => load(), { immediate: true })
 const numberFormat = new Intl.NumberFormat()
 function formatNumber(value) {
   return numberFormat.format(value || 0)
-}
-
-// "32m", "5h", "3d", "2w", "4mo", "1y" - the compact age Desk's list shows.
-function shortAgo(value) {
-  const d = new Date(String(value).replace(' ', 'T'))
-  if (isNaN(d)) return ''
-  const s = Math.max(0, (Date.now() - d.getTime()) / 1000)
-  if (s < 60) return 'now'
-  if (s < 3600) return `${Math.floor(s / 60)}m`
-  if (s < 86400) return `${Math.floor(s / 3600)}h`
-  if (s < 7 * 86400) return `${Math.floor(s / 86400)}d`
-  if (s < 30 * 86400) return `${Math.floor(s / (7 * 86400))}w`
-  if (s < 365 * 86400) return `${Math.floor(s / (30 * 86400))}mo`
-  return `${Math.floor(s / (365 * 86400))}y`
 }
 
 // Phone cards: a status-like dropdown column becomes the pill on top, the

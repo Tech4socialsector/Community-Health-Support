@@ -118,8 +118,8 @@ PROGRAMMES = {
 		"number_cards": ["Cancer Screenings", "Clinical Evaluations"],
 		"shortcuts": ["Main Screening Form", "Clinical Evaluation"],
 		"common_sections": [
-			# Household profile's cancer survey questions (in Respondent
-			# Details since the form was rearranged) - hidden one by one.
+			# Household profile's cancer survey questions (the "Cancer Screening
+			# Survey" section) - hidden one by one; the section goes with them.
 			("Household profile", "cancer_survey_done"),
 			("Household profile", "survey_not_done_reason"),
 			("Household profile", "cancer_screening_eligible"),

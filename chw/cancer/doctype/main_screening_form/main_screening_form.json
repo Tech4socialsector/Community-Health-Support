@@ -17,49 +17,55 @@
   "consent_form",
   "consent_witness",
   "main_screening_form_section",
-  "landmark_if_any_column",
   "fmid",
   "date_of_examination",
   "name1",
   "gender",
   "date_of_birth",
   "age",
+  "landmark_if_any_column",
   "spi",
-  "h5addressh",
-  "door_no",
-  "street_name",
-  "village",
-  "panchayat",
-  "sub_center",
-  "outreach_clinic",
-  "town___area",
-  "landmark_if_any",
+  "marital_status",
   "mobile_number",
   "alternateno",
   "education",
   "occupation",
+  "msf_sec_address",
+  "door_no",
+  "street_name",
+  "town___area",
+  "landmark_if_any",
+  "msf_col_address",
+  "village",
+  "panchayat",
+  "sub_center",
+  "outreach_clinic",
+  "msf_sec_medical",
   "medical_history",
+  "msf_sec_repro",
   "age_at_menarche",
   "when_did_you_have_your_last_menstruation_lmp",
   "have_you_undergone_surgical_removal_of_the_uterus",
-  "column_break_ekhe",
   "abnormal_bleeding_per_vaginum",
-  "marital_status",
+  "are_you_currently_pregnant",
+  "method_of_contraception_ever_used",
+  "if_method_of_contraception_ever_used_is_other",
+  "hormonal_therapy_how_long",
+  "column_break_ekhe",
   "age_at_marriage",
   "total_pregnancies",
   "age_at_first_child_birth",
   "age_at_last_child_birth",
-  "are_you_currently_pregnant",
-  "method_of_contraception_ever_used",
-  "if_method_of_contraception_ever_used_is_other",
   "breast_fed_how_many_months",
-  "hormonal_therapy_how_long",
+  "msf_sec_habits",
   "habits",
   "habit_details",
+  "msf_sec_history",
   "have_you_ever_undergone_breast__cervix_screening_before",
   "yes",
   "if_yes",
   "family_history_of_cancer",
+  "msf_col_history",
   "willingness_for_participation",
   "completed_by",
   "tab_2_tab",
@@ -189,13 +195,68 @@
    "label": "Main Screening Form"
   },
   {
-   "fieldname": "main_screening_form_section",
+   "description": "Ask for consent before the screening. The Oral, Breast and Cervical screenings open only when consent is given.",
+   "fieldname": "consent_section",
    "fieldtype": "Section Break",
-   "label": "Main Screening Form"
+   "label": "Consent"
   },
   {
-   "fieldname": "landmark_if_any_column",
+   "fieldname": "consent_given",
+   "fieldtype": "Select",
+   "label": "Consent given",
+   "options": "\nYes\nNo",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "depends_on": "eval:doc.consent_given==\"Yes\"",
+   "fieldname": "consent_date",
+   "fieldtype": "Date",
+   "label": "Consent date",
+   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\""
+  },
+  {
+   "depends_on": "eval:doc.consent_given==\"No\"",
+   "fieldname": "consent_not_given_reason",
+   "fieldtype": "Select",
+   "label": "Reason consent not given",
+   "mandatory_depends_on": "eval:doc.consent_given==\"No\"",
+   "options": "\nNot willing\nWants to discuss with family\nOthers"
+  },
+  {
+   "depends_on": "eval:doc.consent_given==\"No\" && doc.consent_not_given_reason==\"Others\"",
+   "fieldname": "consent_other_reason",
+   "fieldtype": "Data",
+   "label": "Other reason",
+   "mandatory_depends_on": "eval:doc.consent_given==\"No\" && doc.consent_not_given_reason==\"Others\""
+  },
+  {
+   "fieldname": "consent_column",
    "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.consent_given==\"Yes\"",
+   "fieldname": "consent_signature",
+   "fieldtype": "Signature",
+   "label": "Signature / thumb impression"
+  },
+  {
+   "depends_on": "eval:doc.consent_given==\"Yes\"",
+   "fieldname": "consent_form",
+   "fieldtype": "Attach",
+   "label": "Signed consent form (photo)"
+  },
+  {
+   "depends_on": "eval:doc.consent_given==\"Yes\"",
+   "description": "Filled in with your name - change it if someone else witnessed.",
+   "fieldname": "consent_witness",
+   "fieldtype": "Data",
+   "label": "Witness / staff name"
+  },
+  {
+   "fieldname": "main_screening_form_section",
+   "fieldtype": "Section Break",
+   "label": "Patient Details"
   },
   {
    "fieldname": "fmid",
@@ -238,15 +299,49 @@
    "label": "Age"
   },
   {
+   "fieldname": "landmark_if_any_column",
+   "fieldtype": "Column Break"
+  },
+  {
    "fetch_from": "fmid.spouse_father_name",
    "fieldname": "spi",
    "fieldtype": "Data",
    "label": "Father's / Spouse's Name"
   },
   {
-   "fieldname": "h5addressh",
-   "fieldtype": "Heading",
-   "label": "<h5>Address</h5>"
+   "fetch_from": "fmid.marital_status",
+   "fieldname": "marital_status",
+   "fieldtype": "Data",
+   "label": "Marital status"
+  },
+  {
+   "fetch_from": "fmid.phone_number",
+   "fetch_if_empty": 1,
+   "fieldname": "mobile_number",
+   "fieldtype": "Data",
+   "label": "Mobile Number"
+  },
+  {
+   "fieldname": "alternateno",
+   "fieldtype": "Data",
+   "label": "AlternateNo"
+  },
+  {
+   "fieldname": "education",
+   "fieldtype": "Select",
+   "label": "Education",
+   "options": "Nil\nPrimary\nMiddle\nHigh School\nCollege\nNot known"
+  },
+  {
+   "fetch_from": "fmid.occupation",
+   "fieldname": "occupation",
+   "fieldtype": "Data",
+   "label": "Occupation"
+  },
+  {
+   "fieldname": "msf_sec_address",
+   "fieldtype": "Section Break",
+   "label": "Address"
   },
   {
    "fieldname": "door_no",
@@ -257,6 +352,20 @@
    "fieldname": "street_name",
    "fieldtype": "Data",
    "label": "Street Name"
+  },
+  {
+   "fieldname": "town___area",
+   "fieldtype": "Data",
+   "label": "Town /  Area"
+  },
+  {
+   "fieldname": "landmark_if_any",
+   "fieldtype": "Data",
+   "label": "Landmark If any "
+  },
+  {
+   "fieldname": "msf_col_address",
+   "fieldtype": "Column Break"
   },
   {
    "fetch_from": "fmid.village",
@@ -291,38 +400,9 @@
    "search_index": 1
   },
   {
-   "fieldname": "town___area",
-   "fieldtype": "Data",
-   "label": "Town /  Area"
-  },
-  {
-   "fieldname": "landmark_if_any",
-   "fieldtype": "Data",
-   "label": "Landmark If any "
-  },
-  {
-   "fetch_from": "fmid.phone_number",
-   "fetch_if_empty": 1,
-   "fieldname": "mobile_number",
-   "fieldtype": "Data",
-   "label": "Mobile Number"
-  },
-  {
-   "fieldname": "alternateno",
-   "fieldtype": "Data",
-   "label": "AlternateNo"
-  },
-  {
-   "fieldname": "education",
-   "fieldtype": "Select",
-   "label": "Education",
-   "options": "Nil\nPrimary\nMiddle\nHigh School\nCollege\nNot known"
-  },
-  {
-   "fetch_from": "fmid.occupation",
-   "fieldname": "occupation",
-   "fieldtype": "Data",
-   "label": "Occupation"
+   "fieldname": "msf_sec_medical",
+   "fieldtype": "Section Break",
+   "label": "Medical History"
   },
   {
    "fieldname": "medical_history",
@@ -331,27 +411,15 @@
    "options": "Medical History Child"
   },
   {
-   "fieldname": "family_history_of_cancer",
-   "fieldtype": "Select",
-   "label": "Family History of Cancer",
-   "options": "\nYes\nNo\nNot Known"
-  },
-  {
-   "depends_on": "eval:doc.family_history_of_cancer==\"Yes\"",
-   "fieldname": "if_yes",
-   "fieldtype": "Table",
-   "label": "If Yes",
-   "options": "Family History of Cancer Child"
+   "fieldname": "msf_sec_repro",
+   "fieldtype": "Section Break",
+   "label": "Menstrual & Reproductive History"
   },
   {
    "depends_on": "eval:doc.gender==\"Female\"",
    "fieldname": "age_at_menarche",
    "fieldtype": "Data",
    "label": "Age at menarche"
-  },
-  {
-   "fieldname": "column_break_ekhe",
-   "fieldtype": "Column Break"
   },
   {
    "depends_on": "eval:doc.gender==\"Female\"",
@@ -376,10 +444,36 @@
    "options": "\nNone\nPost Menopausal bleeding\nPost coital bleeding\nInter menstrual  bleeding\nDUB\nOthers"
   },
   {
-   "fetch_from": "fmid.marital_status",
-   "fieldname": "marital_status",
+   "depends_on": "eval:doc.gender==\"Female\"",
+   "fieldname": "are_you_currently_pregnant",
+   "fieldtype": "Select",
+   "label": "Are you currently pregnant",
+   "options": "\nYes\nNo"
+  },
+  {
+   "depends_on": "eval:doc.gender==\"Female\"",
+   "fieldname": "method_of_contraception_ever_used",
+   "fieldtype": "Select",
+   "label": "Method of contraception ever used",
+   "options": "\nNil\nCondom\nPill\nIUCD\nTubectomy\nOthers"
+  },
+  {
+   "depends_on": "eval:doc.method_of_contraception_ever_used==\"Others\"",
+   "fieldname": "if_method_of_contraception_ever_used_is_other",
    "fieldtype": "Data",
-   "label": "Marital status"
+   "label": "If Method of contraception ever used is Other "
+  },
+  {
+   "depends_on": "eval:doc.gender==\"Female\"",
+   "fieldname": "hormonal_therapy_how_long",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Hormonal Therapy, how long",
+   "options": "\nNil\n< 6 months\n6-12 months\n1-2 yrs\n> 2 yrs"
+  },
+  {
+   "fieldname": "column_break_ekhe",
+   "fieldtype": "Column Break"
   },
   {
    "depends_on": "eval:doc.gender==\"Female\"",
@@ -407,38 +501,15 @@
   },
   {
    "depends_on": "eval:doc.gender==\"Female\"",
-   "fieldname": "are_you_currently_pregnant",
-   "fieldtype": "Select",
-   "label": "Are you currently pregnant",
-   "options": "\nYes\nNo"
-  },
-  {
-   "depends_on": "eval:doc.gender==\"Female\"",
-   "fieldname": "method_of_contraception_ever_used",
-   "fieldtype": "Select",
-   "label": "Method of contraception ever used",
-   "options": "\nNil\nCondom\nPill\nIUCD\nTubectomy\nOthers"
-  },
-  {
-   "depends_on": "eval:doc.method_of_contraception_ever_used==\"Others\"",
-   "fieldname": "if_method_of_contraception_ever_used_is_other",
-   "fieldtype": "Data",
-   "label": "If Method of contraception ever used is Other "
-  },
-  {
-   "depends_on": "eval:doc.gender==\"Female\"",
    "fieldname": "breast_fed_how_many_months",
    "fieldtype": "Select",
    "label": "Breast Fed, how many months",
    "options": "\nNil\n< 6 months\n6-12 months\n> 12 months"
   },
   {
-   "depends_on": "eval:doc.gender==\"Female\"",
-   "fieldname": "hormonal_therapy_how_long",
-   "fieldtype": "Select",
-   "hidden": 1,
-   "label": "Hormonal Therapy, how long",
-   "options": "\nNil\n< 6 months\n6-12 months\n1-2 yrs\n> 2 yrs"
+   "fieldname": "msf_sec_habits",
+   "fieldtype": "Section Break",
+   "label": "Habits"
   },
   {
    "fieldname": "habits",
@@ -453,6 +524,11 @@
    "options": "Habits Child Table"
   },
   {
+   "fieldname": "msf_sec_history",
+   "fieldtype": "Section Break",
+   "label": "Screening History"
+  },
+  {
    "depends_on": "eval:doc.gender==\"Female\"",
    "fieldname": "have_you_ever_undergone_breast__cervix_screening_before",
    "fieldtype": "Select",
@@ -465,6 +541,23 @@
    "fieldtype": "Select",
    "label": "If Yes",
    "options": "\nBreast\nCervix\nBoth"
+  },
+  {
+   "depends_on": "eval:doc.family_history_of_cancer==\"Yes\"",
+   "fieldname": "if_yes",
+   "fieldtype": "Table",
+   "label": "If Yes",
+   "options": "Family History of Cancer Child"
+  },
+  {
+   "fieldname": "family_history_of_cancer",
+   "fieldtype": "Select",
+   "label": "Family History of Cancer",
+   "options": "\nYes\nNo\nNot Known"
+  },
+  {
+   "fieldname": "msf_col_history",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "willingness_for_participation",
@@ -488,7 +581,7 @@
   {
    "fieldname": "test_section",
    "fieldtype": "Section Break",
-   "label": "Oral Screening \u2013 Questionnaire"
+   "label": "Oral Screening – Questionnaire"
   },
   {
    "fieldname": "oral_examination",
@@ -496,13 +589,6 @@
    "label": "Oral Examination",
    "options": "\nYes\nNo\nNot now",
    "read_only_depends_on": "eval:doc.oral_finished"
-  },
-  {
-   "fieldname": "oral_screening_status",
-   "fieldtype": "Data",
-   "in_standard_filter": 1,
-   "label": "Oral Screening Status",
-   "read_only": 1
   },
   {
    "depends_on": "eval:doc.oral_examination==\"Yes\"",
@@ -538,7 +624,7 @@
    "depends_on": "eval:doc.symptoms==\"Yes\"",
    "fieldname": "symptom_swelling_neck_oral_cavity",
    "fieldtype": "Check",
-   "label": "Swelling \u2013 neck/oral cavity",
+   "label": "Swelling – neck/oral cavity",
    "read_only_depends_on": "eval:doc.oral_finished"
   },
   {
@@ -592,7 +678,7 @@
    "fieldtype": "Select",
    "hidden": 1,
    "label": "Symptoms (old single choice)",
-   "options": "Ulcer in the mouth\nSwelling \u2013 neck/oral cavity\nDifficulty in swallowing\nChange in voice\nSharp teeth/ denture if yes (a open field to enter details)\nOthers",
+   "options": "Ulcer in the mouth\nSwelling – neck/oral cavity\nDifficulty in swallowing\nChange in voice\nSharp teeth/ denture if yes (a open field to enter details)\nOthers",
    "read_only": 1
   },
   {
@@ -708,6 +794,10 @@
    "label": "If Erthyroplakia Yes",
    "options": "\nSite\nSize",
    "read_only": 1
+  },
+  {
+   "fieldname": "column_break_tiqf",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "oral_submucous_fibrosis",
@@ -864,6 +954,10 @@
    "read_only": 1
   },
   {
+   "fieldname": "column_break_cjeo",
+   "fieldtype": "Column Break"
+  },
+  {
    "fieldname": "tobacco_pouch_keratosis",
    "fieldtype": "Select",
    "label": "Tobacco pouch keratosis",
@@ -1005,6 +1099,36 @@
    "read_only": 1
   },
   {
+   "default": "0",
+   "description": "Can be ticked once every required question is answered and nothing is \"Not now\". After finishing, this screening is locked; a Program Coordinator can untick it to make changes.",
+   "fieldname": "oral_finished",
+   "fieldtype": "Check",
+   "label": "Finish oral screening",
+   "read_only_depends_on": "eval:!doc.oral_finished && !(doc.oral_examination==\"No\" || (doc.oral_examination==\"Yes\" && doc.tobacco_user && doc.symptoms && doc.dental_hygiene && doc.clinical_findings && doc.refferal && (doc.refferal!=\"Yes\" || doc.if_refferal_yes)))"
+  },
+  {
+   "depends_on": "eval:doc.oral_finished",
+   "fieldname": "oral_finished_on",
+   "fieldtype": "Datetime",
+   "label": "Finished on",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.oral_finished",
+   "fieldname": "oral_finished_by",
+   "fieldtype": "Link",
+   "label": "Finished by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "oral_screening_status",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Oral Screening Status",
+   "read_only": 1
+  },
+  {
    "depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.oral_finished || [\"No\",\"Not now\"].includes(doc.oral_examination) || doc.breast_finished)",
    "fieldname": "breast_screening__questionnaire_tab",
    "fieldtype": "Tab Break",
@@ -1013,7 +1137,7 @@
   {
    "fieldname": "breast_screening_section",
    "fieldtype": "Section Break",
-   "label": "Breast Screening \u2013 Questionnaire"
+   "label": "Breast Screening – Questionnaire"
   },
   {
    "description": "\"Not now\" keeps the breast screening pending until Yes or No is marked.",
@@ -1052,10 +1176,6 @@
    "read_only_depends_on": "eval:doc.breast_finished"
   },
   {
-   "fieldname": "column_break_breast",
-   "fieldtype": "Column Break"
-  },
-  {
    "depends_on": "eval:doc.breast_nipple_discharge",
    "fieldname": "breast_referral",
    "fieldtype": "Select",
@@ -1075,11 +1195,43 @@
    "read_only_depends_on": "eval:doc.breast_finished"
   },
   {
+   "fieldname": "column_break_breast",
+   "fieldtype": "Column Break"
+  },
+  {
    "depends_on": "eval:doc.breast_referral==\"No\"",
    "fieldname": "breast_screening_completed_note",
    "fieldtype": "HTML",
    "label": "Screening Completed",
    "options": "<p><b>Screening is completed.</b> Patient will NOT move to clinical evaluation.</p>"
+  },
+  {
+   "default": "0",
+   "fieldname": "breast_finished",
+   "fieldtype": "Check",
+   "label": "Finish breast screening",
+   "read_only_depends_on": "eval:!doc.breast_finished && !([\"Yes\",\"No\"].includes(doc.breast_symptoms) && (doc.right_breast_on_palpation||[]).length && (doc.left_breast_on_palpation||[]).length && doc.breast_nipple_discharge && doc.breast_referral && (doc.breast_referral!=\"Yes\" || (doc.breast_referred_for||[]).length))"
+  },
+  {
+   "depends_on": "eval:doc.breast_finished",
+   "fieldname": "breast_finished_on",
+   "fieldtype": "Datetime",
+   "label": "Finished on",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.breast_finished",
+   "fieldname": "breast_finished_by",
+   "fieldtype": "Link",
+   "label": "Finished by",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "breast_screening_status",
+   "fieldtype": "Data",
+   "label": "Breast Screening Status",
+   "read_only": 1
   },
   {
    "depends_on": "eval:doc.consent_given==\"Yes\" && doc.gender!=\"Male\" && (doc.breast_finished || doc.breast_symptoms==\"Not now\" || doc.cervical_finished)",
@@ -1090,13 +1242,7 @@
   {
    "fieldname": "cervical_screening_section",
    "fieldtype": "Section Break",
-   "label": "Cervical Screening \u2013 Questionnaire"
-  },
-  {
-   "fieldname": "cervical_screening_status",
-   "fieldtype": "Data",
-   "label": "Cervical Screening Status",
-   "read_only": 1
+   "label": "Cervical Screening – Questionnaire"
   },
   {
    "fieldname": "cervical_screening",
@@ -1168,10 +1314,6 @@
    "read_only_depends_on": "eval:doc.cervical_finished"
   },
   {
-   "fieldname": "column_break_cervical",
-   "fieldtype": "Column Break"
-  },
-  {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_visual_inspection",
    "fieldname": "hr_hpv_dna",
    "fieldtype": "Select",
@@ -1212,6 +1354,10 @@
    "fieldtype": "Data",
    "label": "Genotype",
    "read_only_depends_on": "eval:doc.cervical_finished"
+  },
+  {
+   "fieldname": "column_break_cervical",
+   "fieldtype": "Column Break"
   },
   {
    "depends_on": "eval:doc.cervical_screening==\"Done\" && doc.cervical_visual_inspection",
@@ -1292,124 +1438,6 @@
    "options": "<p><b>Screening is completed.</b> Patient will NOT move to clinical evaluation.</p>"
   },
   {
-   "fieldname": "column_break_tiqf",
-   "fieldtype": "Column Break"
-  },
-  {
-   "fieldname": "column_break_cjeo",
-   "fieldtype": "Column Break"
-  },
-  {
-   "description": "Ask for consent before the screening. The Oral, Breast and Cervical screenings open only when consent is given.",
-   "fieldname": "consent_section",
-   "fieldtype": "Section Break",
-   "label": "Consent"
-  },
-  {
-   "fieldname": "consent_given",
-   "fieldtype": "Select",
-   "label": "Consent given",
-   "options": "\nYes\nNo",
-   "reqd": 1
-  },
-  {
-   "default": "Today",
-   "depends_on": "eval:doc.consent_given==\"Yes\"",
-   "fieldname": "consent_date",
-   "fieldtype": "Date",
-   "label": "Consent date",
-   "mandatory_depends_on": "eval:doc.consent_given==\"Yes\""
-  },
-  {
-   "depends_on": "eval:doc.consent_given==\"No\"",
-   "fieldname": "consent_not_given_reason",
-   "fieldtype": "Select",
-   "label": "Reason consent not given",
-   "mandatory_depends_on": "eval:doc.consent_given==\"No\"",
-   "options": "\nNot willing\nWants to discuss with family\nOthers"
-  },
-  {
-   "depends_on": "eval:doc.consent_given==\"No\" && doc.consent_not_given_reason==\"Others\"",
-   "fieldname": "consent_other_reason",
-   "fieldtype": "Data",
-   "label": "Other reason",
-   "mandatory_depends_on": "eval:doc.consent_given==\"No\" && doc.consent_not_given_reason==\"Others\""
-  },
-  {
-   "fieldname": "consent_column",
-   "fieldtype": "Column Break"
-  },
-  {
-   "depends_on": "eval:doc.consent_given==\"Yes\"",
-   "fieldname": "consent_signature",
-   "fieldtype": "Signature",
-   "label": "Signature / thumb impression"
-  },
-  {
-   "depends_on": "eval:doc.consent_given==\"Yes\"",
-   "fieldname": "consent_form",
-   "fieldtype": "Attach",
-   "label": "Signed consent form (photo)"
-  },
-  {
-   "depends_on": "eval:doc.consent_given==\"Yes\"",
-   "description": "Filled in with your name - change it if someone else witnessed.",
-   "fieldname": "consent_witness",
-   "fieldtype": "Data",
-   "label": "Witness / staff name"
-  },
-  {
-   "fieldname": "breast_screening_status",
-   "fieldtype": "Data",
-   "label": "Breast Screening Status",
-   "read_only": 1
-  },
-  {
-   "default": "0",
-   "description": "Can be ticked once every required question is answered and nothing is \"Not now\". After finishing, this screening is locked; a Program Coordinator can untick it to make changes.",
-   "fieldname": "oral_finished",
-   "fieldtype": "Check",
-   "label": "Finish oral screening",
-   "read_only_depends_on": "eval:!doc.oral_finished && !(doc.oral_examination==\"No\" || (doc.oral_examination==\"Yes\" && doc.tobacco_user && doc.symptoms && doc.dental_hygiene && doc.clinical_findings && doc.refferal && (doc.refferal!=\"Yes\" || doc.if_refferal_yes)))"
-  },
-  {
-   "depends_on": "eval:doc.oral_finished",
-   "fieldname": "oral_finished_on",
-   "fieldtype": "Datetime",
-   "label": "Finished on",
-   "read_only": 1
-  },
-  {
-   "depends_on": "eval:doc.oral_finished",
-   "fieldname": "oral_finished_by",
-   "fieldtype": "Link",
-   "label": "Finished by",
-   "options": "User",
-   "read_only": 1
-  },
-  {
-   "default": "0",
-   "fieldname": "breast_finished",
-   "fieldtype": "Check",
-   "label": "Finish breast screening",
-   "read_only_depends_on": "eval:!doc.breast_finished && !([\"Yes\",\"No\"].includes(doc.breast_symptoms) && (doc.right_breast_on_palpation||[]).length && (doc.left_breast_on_palpation||[]).length && doc.breast_nipple_discharge && doc.breast_referral && (doc.breast_referral!=\"Yes\" || (doc.breast_referred_for||[]).length))"
-  },
-  {
-   "depends_on": "eval:doc.breast_finished",
-   "fieldname": "breast_finished_on",
-   "fieldtype": "Datetime",
-   "label": "Finished on",
-   "read_only": 1
-  },
-  {
-   "depends_on": "eval:doc.breast_finished",
-   "fieldname": "breast_finished_by",
-   "fieldtype": "Link",
-   "label": "Finished by",
-   "options": "User",
-   "read_only": 1
-  },
-  {
    "default": "0",
    "fieldname": "cervical_finished",
    "fieldtype": "Check",
@@ -1430,6 +1458,12 @@
    "label": "Finished by",
    "options": "User",
    "read_only": 1
+  },
+  {
+   "fieldname": "cervical_screening_status",
+   "fieldtype": "Data",
+   "label": "Cervical Screening Status",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
@@ -1441,7 +1475,7 @@
    "link_fieldname": "main_screening_form"
   }
  ],
- "modified": "2026-11-26 21:25:33.972932",
+ "modified": "2026-12-07 15:21:54.497953",
  "modified_by": "Administrator",
  "module": "Cancer",
  "name": "Main Screening Form",

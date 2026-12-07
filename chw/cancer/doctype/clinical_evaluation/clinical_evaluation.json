@@ -234,7 +234,8 @@
   {
    "depends_on": "eval:doc.oral_clinical_evaluation=='Yes'",
    "fieldname": "oral_details_section",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "label": "Hospital IDs"
   },
   {
    "fieldname": "oral_uhid",
@@ -339,7 +340,8 @@
   {
    "depends_on": "eval:doc.oral_clinical_evaluation=='Yes'",
    "fieldname": "oral_comments_section",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "label": "Notes"
   },
   {
    "fieldname": "oral_additional_comments",
@@ -398,7 +400,8 @@
   {
    "depends_on": "eval:doc.breast_clinical_evaluation=='Yes'",
    "fieldname": "breast_details_section",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "label": "Hospital IDs"
   },
   {
    "fieldname": "breast_uhid",
@@ -435,14 +438,14 @@
    "depends_on": "eval:doc.breast_mammogram=='Yes'",
    "fieldname": "breast_mammogram_right",
    "fieldtype": "Small Text",
-   "label": "Mammogram \u2013 Right Breast",
+   "label": "Mammogram – Right Breast",
    "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_mammogram=='Yes'"
   },
   {
    "depends_on": "eval:doc.breast_mammogram=='Yes'",
    "fieldname": "breast_mammogram_left",
    "fieldtype": "Small Text",
-   "label": "Mammogram \u2013 Left Breast",
+   "label": "Mammogram – Left Breast",
    "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_mammogram=='Yes'"
   },
   {
@@ -473,14 +476,14 @@
    "depends_on": "eval:doc.breast_ultrasound=='Yes'",
    "fieldname": "breast_ultrasound_right",
    "fieldtype": "Small Text",
-   "label": "Ultrasound \u2013 Right Breast",
+   "label": "Ultrasound – Right Breast",
    "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_ultrasound=='Yes'"
   },
   {
    "depends_on": "eval:doc.breast_ultrasound=='Yes'",
    "fieldname": "breast_ultrasound_left",
    "fieldtype": "Small Text",
-   "label": "Ultrasound \u2013 Left Breast",
+   "label": "Ultrasound – Left Breast",
    "mandatory_depends_on": "eval:doc.breast_clinical_evaluation=='Yes' && doc.breast_ultrasound=='Yes'"
   },
   {
@@ -555,7 +558,8 @@
   {
    "depends_on": "eval:doc.breast_clinical_evaluation=='Yes'",
    "fieldname": "breast_comments_section",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "label": "Notes"
   },
   {
    "fieldname": "breast_additional_comments",
@@ -614,7 +618,8 @@
   {
    "depends_on": "eval:doc.cervical_clinical_evaluation=='Yes'",
    "fieldname": "cervical_details_section",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "label": "Hospital IDs"
   },
   {
    "fieldname": "cervical_uhid",
@@ -701,7 +706,8 @@
   {
    "depends_on": "eval:doc.cervical_clinical_evaluation=='Yes'",
    "fieldname": "cervical_comments_section",
-   "fieldtype": "Section Break"
+   "fieldtype": "Section Break",
+   "label": "Notes"
   },
   {
    "fieldname": "cervical_additional_comments",
@@ -835,7 +841,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-11-25 18:35:32.677565",
+ "modified": "2026-12-07 15:21:54.499006",
  "modified_by": "Administrator",
  "module": "Cancer",
  "name": "Clinical Evaluation",

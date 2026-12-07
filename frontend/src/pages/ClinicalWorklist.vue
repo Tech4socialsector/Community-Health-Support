@@ -35,8 +35,7 @@
           :key="card.key"
           type="button"
           :aria-pressed="status === card.key"
-          class="flex min-w-0 flex-col gap-1 rounded-xl bg-white px-3 py-3 text-left ring-1 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-400 dark:bg-gray-900 sm:px-5 sm:py-4"
-          :class="status === card.key ? 'ring-2 ring-forest-600 dark:ring-forest-400' : 'ring-gray-200 hover:ring-forest-300 dark:ring-gray-800 dark:hover:ring-forest-700'"
+          :class="ui.statusTile(status === card.key)"
           @click="status = card.key"
         >
           <span class="flex items-center gap-1.5 text-xs font-medium text-gray-600 dark:text-gray-300 sm:gap-2 sm:text-sm">
@@ -143,64 +142,27 @@
           {{ rows.length ? t('No patients match these filters.') : t('No one has been referred for clinical evaluation yet.') }}
         </div>
 
-        <!-- Phones: one card per patient. -->
-        <ul v-else-if="isPhone" class="divide-y divide-gray-100 border-t border-gray-100 dark:divide-gray-800 dark:border-gray-800">
-          <li v-for="row in visibleRows" :key="row.screening" class="flex flex-col gap-2 px-4 py-3">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <div class="truncate font-semibold text-navy-900 dark:text-gray-100">{{ row.patient_name || row.screening }}</div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">{{ personLine(row) }}</div>
-              </div>
-              <span class="inline-flex flex-shrink-0 items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300">
-                <span class="h-2 w-2 rounded-full" :class="STATUS[row.status].dot" aria-hidden="true" />
-                {{ t(STATUS[row.status].label) }}
-              </span>
-            </div>
-            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-gray-300">
-              <span><span class="text-gray-500 dark:text-gray-400">{{ t('Referred for') }}:</span> {{ sitesText(row) }}</span>
-              <span><span class="text-gray-500 dark:text-gray-400">{{ t('Referred on') }}:</span> {{ dateText(row.referred_on) }}</span>
-              <span v-if="row.village"><span class="text-gray-500 dark:text-gray-400">{{ t('Village') }}:</span> {{ row.village }}</span>
-            </div>
-            <button type="button" :class="[actionClass(row), 'w-full']" @click="open(row)">{{ t(STATUS[row.status].action) }}</button>
-          </li>
-        </ul>
-
-        <!-- Wider screens: a table. -->
-        <div v-else class="overflow-x-auto border-t border-gray-100 dark:border-gray-800">
-          <table :class="[ui.TABLE, 'min-w-[56rem]']">
-            <thead class="bg-gray-50 text-xs text-gray-500 dark:bg-gray-800 dark:text-gray-400">
-              <tr>
-                <th class="px-4 py-2.5 font-medium">{{ t('Patient') }}</th>
-                <th class="px-3 py-2.5 font-medium">{{ t('Referred for') }}</th>
-                <th class="px-3 py-2.5 font-medium">{{ t('Referred on') }}</th>
-                <th class="px-3 py-2.5 font-medium">{{ t('Village') }}</th>
-                <th class="px-3 py-2.5 font-medium">{{ t('Screened by') }}</th>
-                <th class="px-3 py-2.5 font-medium">{{ t('Status') }}</th>
-                <th class="px-4 py-2.5 text-right font-medium">{{ t('Action') }}</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
-              <tr v-for="row in visibleRows" :key="row.screening" class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                <td class="px-4 py-3">
-                  <div class="font-semibold text-navy-900 dark:text-gray-100">{{ row.patient_name || row.screening }}</div>
-                  <div class="text-xs text-gray-500 dark:text-gray-400">{{ personLine(row) }}</div>
-                </td>
-                <td class="px-3 py-3 text-gray-700 dark:text-gray-300">{{ sitesText(row) }}</td>
-                <td class="whitespace-nowrap px-3 py-3 tabular-nums text-gray-700 dark:text-gray-300">{{ dateText(row.referred_on) }}</td>
-                <td class="px-3 py-3 text-gray-700 dark:text-gray-300">{{ row.village || '–' }}</td>
-                <td class="px-3 py-3 text-gray-700 dark:text-gray-300">{{ row.screened_by || '–' }}</td>
-                <td class="whitespace-nowrap px-3 py-3">
-                  <span class="inline-flex items-center gap-1.5 text-sm text-gray-700 dark:text-gray-300">
-                    <span class="h-2 w-2 rounded-full" :class="STATUS[row.status].dot" aria-hidden="true" />
-                    {{ t(STATUS[row.status].label) }}
-                  </span>
-                </td>
-                <td class="whitespace-nowrap px-4 py-2 text-right">
-                  <button type="button" :class="actionClass(row)" @click="open(row)">{{ t(STATUS[row.status].action) }}</button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div v-else class="space-y-3 border-t border-gray-100 p-3 dark:border-gray-800 sm:p-4">
+          <RecordCardHeader :sites="t('Referred for')" />
+          <RecordCard
+            v-for="row in visibleRows"
+            :key="row.screening"
+            :name="row.patient_name || row.screening"
+            :line="personLine(row)"
+            :chips="siteChips(row)"
+            :meta="[
+              { k: t('Referred on'), v: dateText(row.referred_on) },
+              { k: t('Village'), v: row.village || '–' },
+              { k: t('Screened by'), v: row.screened_by || '–' },
+            ]"
+            :added="addedMeta(row.creation)"
+            :status-label="t(STATUS[row.status].label)"
+            :status-dot="STATUS[row.status].dot"
+            :stage="row.status === 'completed' ? 3 : 2"
+            :action-label="t(STATUS[row.status].action)"
+            :action-class="actionClass(row)"
+            @open="open(row)"
+          />
         </div>
       </section>
     </div>
@@ -217,11 +179,14 @@ import PageHeader from '@/components/PageHeader.vue'
 import Breadcrumbs from '@/components/Breadcrumbs.vue'
 import Skeleton from '@/components/Skeleton.vue'
 import LucideIcon from '@/components/LucideIcon.vue'
+import RecordCard from '@/components/RecordCard.vue'
+import RecordCardHeader from '@/components/RecordCardHeader.vue'
 import { findModuleByRoute } from '@/data/modules'
 import { listCrumbs } from '@/data/breadcrumbs'
 import { setPageTitle, setPageCrumbs } from '@/data/pageTitle'
 import { offlineState } from '@/data/offline/state'
 import { t } from '@/data/i18n'
+import { addedMeta } from '@/data/recordFormat'
 import * as ui from '@/data/ui'
 
 const route = useRoute()
@@ -443,8 +408,11 @@ function dateText(iso) {
   const [y, m, d] = iso.split('-').map(Number)
   return `${String(d).padStart(2, '0')} ${t(MONTHS[m - 1])} ${y}`
 }
+function siteChips(row) {
+  return SITES.filter((s) => row.sites.includes(s)).map((s) => ({ label: t(SITE_LABEL[s]), cls: ui.siteChip(s) }))
+}
 function actionClass(row) {
-  if (row.status === 'to_evaluate') return [ui.BTN_PRIMARY, '!h-9']
+  if (row.status === 'to_evaluate') return [ui.BTN_CANCER, '!h-9']
   if (row.status === 'in_progress') return [ui.BTN_TOOLBAR, '!h-9']
   return [ui.BTN_SECONDARY, '!h-9']
 }

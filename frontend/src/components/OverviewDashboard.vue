@@ -263,7 +263,7 @@ const TONES = {
   grey: '#8a9490',
   oral: '#2563eb',
   breast: '#ea580c',
-  cervical: '#6d28d9',
+  cervical: '#7b4aa3',
   mch: '#2b6cb0',
   palliative: '#7c3aed',
   mental_health: '#0f766e',

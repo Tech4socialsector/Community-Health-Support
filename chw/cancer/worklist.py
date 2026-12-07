@@ -43,7 +43,7 @@ def get_clinical_worklist():
 
 	site_columns = ", ".join(f"`{site}_finished`, `{site}_finished_on`, `{field}`" for site, field in REFERRAL_FIELDS.items())
 	screenings = frappe.db.sql(
-		f"""select name, name1, age, gender, mobile_number, village, owner, {site_columns}
+		f"""select name, name1, age, gender, mobile_number, village, owner, creation, {site_columns}
 		from `tabMain Screening Form`
 		where {referred_condition()}
 			{get_match_cond("Main Screening Form")}""",
@@ -89,6 +89,7 @@ def get_clinical_worklist():
 				"screened_by": full_names.get(s.owner, s.owner),
 				"sites": sites,
 				"referred_on": str(min(finished_on)) if finished_on else None,
+				"creation": str(s.creation),
 				"status": status,
 				"evaluation": evaluation.name if evaluation else None,
 			}
@@ -171,6 +172,7 @@ def get_screening_worklist():
 				"village": s.village,
 				"registered_by": full_names.get(s.owner, s.owner),
 				"consent_date": str(getdate(s.consent_date or s.creation)),
+				"creation": str(s.creation),
 				"sites": sites,
 				"status": status,
 			}
@@ -218,6 +220,7 @@ def get_registration_worklist():
 				"village": r.village,
 				"consent": r.consent_given,
 				"consent_date": str(getdate(r.consent_date)) if r.consent_date else None,
+				"creation": str(r.creation),
 				"status": "consent_yes" if r.consent_given == "Yes" else "consent_no" if r.consent_given == "No" else "registered",
 				"sort": "1" + str(r.creation),
 			}
@@ -244,6 +247,7 @@ def get_registration_worklist():
 					"village": m.village,
 					"consent": None,
 					"consent_date": None,
+					"creation": str(m.creation),
 					"status": "to_register",
 					"sort": "0" + str(m.creation),
 				}
@@ -271,3 +275,167 @@ def registration_count():
 		)
 		count += len([name for name in eligible if name not in registered])
 	return count
+
+
+# ---- Household profile: who is eligible, and where each one stands ----------
+#
+# Shown on the Household profile form (HouseholdEligibleMembers.vue). Nothing
+# is stored: every line is worked out from the Family members (eligibility),
+# their Patient Registration / Main Screening Form (consent and screenings)
+# and the Clinical Evaluation, so it can never disagree with the worklists.
+
+_SITE_ORDER = ("oral", "breast", "cervical")
+
+
+def _eligible_sites(member):
+	"""Cancer sites a family member is eligible for: Oral for a tobacco user,
+	Breast and Cervical for a woman aged 30-65. A member whose eligibility was
+	set by hand (neither rule fits) gets the screening desk's rule instead:
+	Oral for all, Breast and Cervical for women."""
+	from frappe.utils import cint
+
+	from chw.cancer.eligibility import ELIGIBLE_AGE
+
+	sites = []
+	age = cint(member.age) if str(member.age or "").strip() else None
+	woman = member.gender == "Female"
+	if member.tobacco_user == "Yes":
+		sites.append("oral")
+	if woman and age is not None and ELIGIBLE_AGE[0] <= age <= ELIGIBLE_AGE[1]:
+		sites += ["breast", "cervical"]
+	if not sites:
+		sites = ["oral"] + (["breast", "cervical"] if woman else [])
+	return sites
+
+
+@frappe.whitelist()
+def get_household_cancer_members(hhid):
+	"""The household's members with their cancer-screening journey, or
+	{"enabled": False} while the Cancer programme is off."""
+	from chw.cancer.eligibility import HEAD_RELATIONSHIP, cancer_on
+
+	if not cancer_on():
+		return {"enabled": False}
+	if not frappe.has_permission("Household profile", "read", hhid):
+		frappe.throw(_("You don't have access to this household."), frappe.PermissionError)
+	if not frappe.has_permission("Family members", "read"):
+		return {"enabled": True, "members": [], "summary": {}}
+
+	members = frappe.get_list(
+		"Family members",
+		filters={"hhid": hhid, "status": ["!=", "Inactive"]},
+		fields=[
+			"name", "family_member", "age", "gender", "relationship", "tobacco_user",
+			"known_cancer_patient", "cancer_screening_eligible", "cancer_not_eligible_reason",
+		],
+		order_by="creation asc",
+		limit_page_length=0,
+	)
+
+	registrations = {}
+	evaluations = {}
+	names = {m.name: (m.family_member or "").strip().lower() for m in members}
+	if members and frappe.has_permission("Main Screening Form", "read"):
+		site_cols = ", ".join(
+			f"`{s}_finished`, `{s}_screening_status`, `{field}`" for s, field in REFERRAL_FIELDS.items()
+		)
+		for r in frappe.db.sql(
+			f"""select name, fmid, name1, consent_given, {site_cols} from `tabMain Screening Form`
+			where fmid in %(ids)s {get_match_cond("Main Screening Form")} order by creation asc""",
+			{"ids": [m.name for m in members]},
+			as_dict=True,
+		):
+			# The latest registration wins - unless another one carries this
+			# member's own name (a registration linked to the wrong member).
+			current = registrations.get(r.fmid)
+			if current and (current.name1 or "").strip().lower() == names.get(r.fmid, "") != (r.name1 or "").strip().lower():
+				continue
+			registrations[r.fmid] = r
+		if registrations and frappe.has_permission("Clinical Evaluation", "read"):
+			for e in frappe.get_all(
+				"Clinical Evaluation",
+				filters={"main_screening_form": ["in", [r.name for r in registrations.values()]], "docstatus": ["<", 2]},
+				fields=["name", "main_screening_form", "docstatus"],
+				order_by="creation asc",
+			):
+				evaluations[e.main_screening_form] = e
+
+	rows = []
+	summary = {"eligible": 0, "to_register": 0, "to_screen": 0, "referred": 0, "completed": 0}
+	for m in members:
+		row = {
+			"member": m.name,
+			"name": m.family_member,
+			"age": m.age,
+			"gender": m.gender,
+			"is_head": m.relationship == HEAD_RELATIONSHIP,
+			"tobacco_user": m.tobacco_user == "Yes",
+			"registration": None,
+			"evaluation": None,
+			"sites": [],
+		}
+		if m.cancer_screening_eligible != "Yes":
+			row.update(
+				status="not_eligible",
+				stage=0,
+				reason=m.cancer_not_eligible_reason or (_("Known cancer patient") if m.known_cancer_patient == "Yes" else ""),
+			)
+			rows.append(row)
+			continue
+
+		summary["eligible"] += 1
+		reg = registrations.get(m.name)
+		ev = evaluations.get(reg.name) if reg else None
+		if not row["name"] and reg:
+			row["name"] = reg.name1  # the registration carries the patient's name
+		row["registration"] = reg.name if reg else None
+		row["evaluation"] = ev.name if ev else None
+
+		referred = False
+		for site in _eligible_sites(m):
+			state = "not_screened"
+			if reg:
+				if reg.get(f"{site}_finished"):
+					if reg.get(REFERRAL_FIELDS[site]) == "Yes":
+						state = "referred"
+						referred = True
+					else:
+						state = "normal"
+				elif reg.get(f"{site}_screening_status") == "In Progress":
+					state = "in_progress"
+			row["sites"].append({"site": site, "state": state})
+		row["sites"].sort(key=lambda s: _SITE_ORDER.index(s["site"]))
+		if ev and ev.docstatus == 1:
+			for s in row["sites"]:
+				if s["state"] == "referred":
+					s["state"] = "evaluated"
+
+		finished = [s for s in row["sites"] if s["state"] != "not_screened" and s["state"] != "in_progress"]
+		if not reg:
+			row.update(status="to_register", stage=1)
+			summary["to_register"] += 1
+		elif reg.consent_given == "No":
+			row.update(status="consent_no", stage=2)
+		elif reg.consent_given != "Yes":
+			row.update(status="registered", stage=2)
+			summary["to_screen"] += 1
+		elif referred or (ev and ev.docstatus == 1):
+			if ev and ev.docstatus == 1:
+				row.update(status="completed", stage=5)
+				summary["completed"] += 1
+			else:
+				row.update(status="in_evaluation" if ev else "to_evaluate", stage=3)
+				summary["referred"] += 1
+		elif finished and len(finished) == len(row["sites"]):
+			row.update(status="screened", stage=5)  # screened, nothing referred: done
+			summary["completed"] += 1
+		else:
+			row.update(status="in_screening" if finished or any(s["state"] == "in_progress" for s in row["sites"]) else "to_screen", stage=2)
+			summary["to_screen"] += 1
+		rows.append(row)
+
+	# People who still need something first; completed and not eligible last.
+	order = {"to_register": 0, "to_screen": 1, "in_screening": 1, "registered": 1, "to_evaluate": 2, "in_evaluation": 2,
+		"consent_no": 3, "screened": 4, "completed": 4, "not_eligible": 5}
+	rows.sort(key=lambda r: order.get(r["status"], 9))
+	return {"enabled": True, "members": rows, "summary": summary}

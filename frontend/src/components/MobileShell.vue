@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-screen flex-col bg-gray-50 dark:bg-gray-900">
+  <div class="flex h-[100dvh] flex-col bg-gray-50 dark:bg-gray-900">
     <!-- App bar: logo + app name (each page shows its own title below, so
     repeating it here only doubled it up). Padded for the notch / status
     bar when installed as an app. -->

@@ -59,6 +59,7 @@ import NotificationPanel from '@/components/NotificationPanel.vue'
 import UserHoverCard from '@/components/UserHoverCard.vue'
 import SettingsDialog from '@/components/SettingsDialog.vue'
 import AiAssistant from '@/components/AiAssistant.vue'
+import { sidebarCollapsed } from '@/data/sidebarState'
 import { session } from '@/data/session'
 import { accountActions } from '@/data/accountActions'
 import { brandingResource } from '@/data/branding'
@@ -90,7 +91,7 @@ const mastersModule = computed(() =>
   (modulesResource.data || []).find((m) => m.name === MASTERS && m.doctypes?.length),
 )
 const appName = computed(() => brandingResource.data?.app_name || 'CHW')
-const collapsed = ref(false)
+const collapsed = sidebarCollapsed
 const sidebarRef = ref(null)
 
 notificationsResource.fetch()

@@ -214,3 +214,25 @@ export function toneFor(value) {
   if (RED_VALUES.has(v)) return 'red'
   return 'blue'
 }
+
+// "now", "32m", "5h", "3d", "2w", "4mo", "1y" - the compact age Desk's list shows.
+export function shortAgo(value) {
+  const d = new Date(String(value).replace(' ', 'T'))
+  if (isNaN(d)) return ''
+  const s = Math.max(0, (Date.now() - d.getTime()) / 1000)
+  if (s < 60) return 'now'
+  if (s < 3600) return `${Math.floor(s / 60)}m`
+  if (s < 86400) return `${Math.floor(s / 3600)}h`
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)}d`
+  if (s < 30 * 86400) return `${Math.floor(s / (7 * 86400))}w`
+  if (s < 365 * 86400) return `${Math.floor(s / (30 * 86400))}mo`
+  return `${Math.floor(s / (365 * 86400))}y`
+}
+
+// The Frappe-style age at a card's right edge: "4d", "1mo"; hover shows the
+// exact date and time. null when there is no time.
+export function addedMeta(creation) {
+  const ago = shortAgo(creation)
+  if (!ago) return null
+  return { text: ago === 'now' ? t('now') : ago, title: `${t('Added')}: ${formatFieldValue(creation, { fieldtype: 'Datetime' })}` }
+}

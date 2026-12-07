@@ -6,7 +6,7 @@
     <AppSidebar />
     <div class="flex min-w-0 flex-1 flex-col">
       <TopNavbar />
-      <main class="min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-4 sm:px-6 sm:py-6">
+      <main class="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-gradient-to-b from-orchid-50/80 via-gray-50 to-gray-50 px-4 py-4 sm:px-8 sm:py-6 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900 lg:px-10">
         <slot />
       </main>
     </div>
