@@ -76,7 +76,7 @@
 
         <div class="flex items-center justify-between gap-2 px-4 py-2.5 text-xs text-gray-500 dark:text-gray-400">
           <span>{{ t('{0} patients', [visibleRows.length]) }}</span>
-          <span>{{ t('Waiting longest first') }}</span>
+          <span>{{ t('Newest first') }}</span>
         </div>
 
         <ErrorMessage v-if="error && !rows.length" :message="error" class="px-4 pb-4" />

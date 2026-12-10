@@ -94,8 +94,8 @@ def get_clinical_worklist():
 				"evaluation": evaluation.name if evaluation else None,
 			}
 		)
-	# Oldest referral first - the one waiting longest is at the top.
-	rows.sort(key=lambda r: (r["referred_on"] or "9999-99-99", r["screening"]))
+	# Newest first - a record just added is at the top.
+	rows.sort(key=lambda r: r["creation"], reverse=True)
 	return rows
 
 
@@ -177,8 +177,8 @@ def get_screening_worklist():
 				"status": status,
 			}
 		)
-	# Oldest consent first - the one waiting longest is at the top.
-	rows.sort(key=lambda r: (r["consent_date"], r["registration"]))
+	# Newest first - a record just added is at the top.
+	rows.sort(key=lambda r: r["creation"], reverse=True)
 	return rows
 
 
@@ -253,8 +253,9 @@ def get_registration_worklist():
 				}
 			)
 
-	# Waiting people first (the one waiting longest on top), then the registered.
-	rows.sort(key=lambda r: r["sort"])
+	# Still to register first, then the registered; newest first in each.
+	rows.sort(key=lambda r: r["creation"], reverse=True)
+	rows.sort(key=lambda r: r["status"] != "to_register")
 	for r in rows:
 		del r["sort"]
 	return rows

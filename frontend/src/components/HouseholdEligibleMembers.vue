@@ -1,8 +1,8 @@
 <template>
-  <!-- Under the Household profile's "Eligible" field: only each eligible
+  <!-- Under the Household profile's "Eligible" field: each
   member's name, the tracker (Eligible > Registered > Screened > Clinical
   evaluation > Completed) with its status, and a view icon that opens their
-  next step. Worked out on the server
+  next step. Members who are not eligible are listed too, marked "Not eligible". Worked out on the server
   (chw.cancer.worklist.get_household_cancer_members), so nothing is typed
   twice. Shown only while the Cancer programme is on. -->
   <div v-if="loading || (data && data.enabled && members.length)" class="mt-2 max-w-3xl">
@@ -15,7 +15,12 @@
       >
         <span class="truncate text-sm font-semibold text-navy-900 dark:text-gray-100">{{ m.name || m.member }}</span>
 
-        <div class="order-last col-span-2 sm:order-none sm:col-span-1">
+        <div v-if="m.status === 'not_eligible'" class="order-last col-span-2 sm:order-none sm:col-span-1">
+          <span class="inline-block rounded-full px-2 py-0.5 text-[11px] font-bold" :class="STATUS.not_eligible.badge">{{ t('Not eligible') }}</span>
+          <span v-if="m.reason" class="ml-2 text-xs text-gray-500 dark:text-gray-400">{{ t(m.reason) }}</span>
+        </div>
+
+        <div v-else class="order-last col-span-2 sm:order-none sm:col-span-1">
           <ol class="flex items-start" :aria-label="t('Progress')">
             <li v-for="(step, i) in STEPS" :key="step" class="relative flex flex-1 flex-col items-center text-center">
               <span v-if="i > 0" class="absolute left-[-50%] top-[10px] h-0.5 w-full" :class="i <= m.stage ? 'bg-orchid-600' : 'bg-gray-200 dark:bg-gray-700'" aria-hidden="true" />
@@ -66,8 +71,9 @@ const props = defineProps({
 const router = useRouter()
 const data = ref(null)
 const loading = ref(false)
-// Only people who can be screened: not-eligible members are left out of the list.
-const members = computed(() => (data.value?.members || []).filter((m) => m.status !== 'not_eligible'))
+// Everyone in the household: eligible members with their journey, the rest
+// as "Not eligible" with the reason.
+const members = computed(() => data.value?.members || [])
 
 async function load() {
   if (!offlineState.online) return
@@ -112,6 +118,11 @@ const routeFor = (doctype, label) => {
 }
 
 function open(m) {
+  if (m.status === 'not_eligible') {
+    const members = routeFor('Family members')
+    if (members) router.push({ name: 'DoctypeForm', params: { doctypeRoute: members, name: m.member } })
+    return
+  }
   const registration = routeFor('Main Screening Form', 'Patient Registration')
   const clinical = routeFor('Clinical Evaluation')
   if (m.status === 'to_register') {

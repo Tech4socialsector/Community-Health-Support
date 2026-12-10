@@ -6,12 +6,13 @@ import json
 import frappe
 from frappe.utils import cint
 from frappe.model.document import Document
-from chw.api import validate_phone_number
+from chw.api import fill_data_collector, validate_phone_number
 
 
 class Householdprofile(Document):
 	def validate(self):
 		validate_phone_number(self.phone_no)
+		fill_data_collector(self)
 		self.update_member_counts()
 		self.sync_lat_lng_from_geo_location()
 

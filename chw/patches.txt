@@ -40,3 +40,4 @@ chw.patches.v1_0.enable_my_work_setting
 chw.patches.v1_0.outreach_clinic_masters_only
 chw.patches.v1_0.add_screening_card
 chw.patches.v1_0.relax_first_screening_questions
+chw.patches.v1_0.backfill_data_collector

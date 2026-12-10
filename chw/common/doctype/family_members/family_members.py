@@ -6,7 +6,7 @@ from dateutil.relativedelta import relativedelta
 from frappe import _
 from frappe.model.document import Document
 from frappe.utils import getdate, today
-from chw.api import validate_phone_number
+from chw.api import fill_data_collector, validate_phone_number
 from chw.common.doctype.household_profile.household_profile import refresh_member_counts
 from chw.cancer.eligibility import after_member_change, apply_member_rules
 
@@ -14,6 +14,7 @@ from chw.cancer.eligibility import after_member_change, apply_member_rules
 class Familymembers(Document):
 	def validate(self):
 		validate_phone_number(self.phone_number)
+		fill_data_collector(self)
 		self.calculate_age()
 		# Cancer screening eligibility and the woman-as-head rule - only
 		# while the Cancer programme is on (chw.cancer.eligibility).

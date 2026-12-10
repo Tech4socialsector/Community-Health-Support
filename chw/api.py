@@ -45,6 +45,20 @@ def get_current_health_worker():
     return frappe.db.get_value('Health Worker', {'user': frappe.session.user}, 'name')
 
 
+def fill_data_collector(doc):
+    """Data Collector (health_worker_name) when it is empty: the Health Worker
+    of the logged-in user, else - for a family member - the household's. Done
+    on the server so the Vue app and the API get it too, not only Desk's form
+    script. A user with no Health Worker record leaves it empty."""
+    if doc.get('health_worker_name'):
+        return
+    worker = get_current_health_worker()
+    if not worker and doc.get('hhid'):
+        worker = frappe.db.get_value('Household profile', doc.hhid, 'health_worker_name')
+    if worker:
+        doc.health_worker_name = worker
+
+
 @frappe.whitelist()
 def get_villages():
     """Return all village names for the dashboard's Village filter."""
