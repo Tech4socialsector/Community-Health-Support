@@ -2,7 +2,7 @@
  "actions": [],
  "allow_rename": 1,
  "autoname": "FM-.#####",
- "creation": "2026-11-06 10:33:56.958195",
+ "creation": "2026-12-10 12:31:53.256093",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -242,7 +242,8 @@
    "depends_on": "eval:doc.is_the_person_available_at_home==\"No\"",
    "fieldname": "if_no",
    "fieldtype": "Select",
-   "label": "If No "
+   "label": "If No ",
+   "options": "\nRefused\nDoor Locked\nWork - Out of Station\nOut of Station - Short Visit\nAlready Screened\nSettled Outstation\nMedical Reasons"
   },
   {
    "fieldname": "fm_sec_record",
@@ -333,7 +334,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Worked out automatically: women aged 30–65 and tobacco users of any age, unless a known cancer patient.",
+   "description": "Worked out automatically: women aged 30\u201365 and tobacco users of any age, unless a known cancer patient.",
    "fieldname": "cancer_screening_eligible",
    "fieldtype": "Select",
    "label": "Eligible for Cancer Screening",
@@ -415,7 +416,7 @@
    "link_fieldname": "fmid"
   }
  ],
- "modified": "2026-12-07 15:21:54.494062",
+ "modified": "2026-12-11 10:09:43.582409",
  "modified_by": "Administrator",
  "module": "Common",
  "name": "Family members",
